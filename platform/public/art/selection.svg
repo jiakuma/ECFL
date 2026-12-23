@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120">
+<defs>
+<linearGradient id="sea" x2=".7" y2="1"><stop stop-color="#48c8b1"/><stop offset="1" stop-color="#087069"/></linearGradient>
+<linearGradient id="paper" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d0e9e7"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffdb96"/><stop offset="1" stop-color="#e58242"/></linearGradient>
+<pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#22756f" opacity=".36"/></pattern>
+</defs>
+<ellipse cx="120" cy="99" rx="90" ry="9" fill="#175f65" opacity=".12"/>
+<path d="M10 84V28H85V84ZM166 91V36H231V91Z" fill="url(#dots)"/>
+<g stroke="#13505b" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M20 69Q85-6 217 61" fill="none" stroke-dasharray="3 9" opacity=".46"/>
+<g id="person"><path fill="url(#sea)" d="M39 78q0-26 22-26t22 26q-22 10-44 0Z"/><circle fill="url(#paper)" cx="61" cy="38" r="14"/></g>
+<use href="#person" x="107" y="-5"/>
+<path fill="#fff" d="M78 84q0-32 32-32t32 32Z"/><circle fill="url(#gold)" cx="110" cy="32" r="18"/>
+<path fill="url(#sea)" d="M49 62h126l-51 30v12l-22 7V92Z"/><path stroke="#aaf0dc" d="M68 68h85"/>
+<circle cx="177" cy="84" r="20" fill="#123f49"/><path stroke="#adffe2" stroke-width="6" fill="none" d="m168 84 7 7 13-15"/></g></svg>

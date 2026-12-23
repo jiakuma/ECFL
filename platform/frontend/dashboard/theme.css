@@ -1,0 +1,38 @@
+﻿.db-panel,.db-metric,.db-drawer{background:white;color:#193452;border:1px solid #e0e8f3;border-radius:14px;box-shadow:0 3px 12px #284b7206;min-width:0}
+.db-panel{padding:18px 20px}
+.db-panel>header,.db-drawer header,.db-tools,.db-period,.db-change{display:flex;align-items:center;gap:10px}
+.db-panel>header{margin-bottom:16px;min-height:30px}
+.db-panel h3,.db-drawer h2{margin:0 auto 0 0;font-size:16px}
+.db-panel footer{padding-top:10px;color:#647995;font-size:13px}
+.db-state,.db-blank{display:flex;align-items:center;justify-content:center;gap:16px;color:#607491}
+.db-state{min-height:210px}.db-blank{position:absolute;inset:0}
+.db-tools button,.db-period button,.db-state button,.db-drawer button{border:1px solid #dce5f1;background:white;border-radius:7px;color:#314d70;padding:7px 13px;cursor:pointer;font:inherit}
+.db-tools small{color:#657993;font-size:12px}
+.db-period{background:#ecf2fa;border-radius:9px;padding:3px;gap:2px}
+.db-period button{background:none;border:0;padding:5px 12px;font-size:13px}
+.db-period [aria-pressed=true]{background:white;color:#255dc9;font-weight:600;box-shadow:0 1px 5px #12365d1a}
+.db-tools button:hover,.db-drawer button:hover,.db-state button:hover{color:#235bcc;background:#f5f8fe}
+.db-metric{padding:18px 20px;display:block;text-align:left;position:relative;font:inherit;cursor:pointer;background:linear-gradient(120deg,white 42%,#ecf3ff)}
+.db-metric:hover:not(:disabled){border-color:#a4bff6;box-shadow:0 3px 15px #21539810}
+.db-metric:disabled{cursor:default}
+.db-metric>img{position:absolute;right:12px;top:10px;width:58px;height:58px}
+.db-metric>span{color:#4e6482}.db-metric strong{font:650 30px/1.5 "Segoe UI",Arial,sans-serif;display:block;letter-spacing:-.5px}
+.db-metric small{font:400 13px "Microsoft YaHei";margin-left:6px;color:#647793}
+.db-change{font-size:12px;justify-content:space-between;color:#3367bf;min-height:24px}
+.db-change svg{width:35%;max-height:24px}
+.db-list button{display:flex;width:100%;align-items:center;gap:14px;padding:13px 4px;cursor:pointer;background:transparent;border:0;border-bottom:1px solid #eef2f8;font:inherit;color:#284569;text-align:left}
+.db-list button:hover,.db-site button:hover,.db-site button[aria-pressed=true]{background:#eef5ff}
+.db-list time{color:#6e839b;font-size:13px}.db-list b{margin-left:auto;font-size:12px;padding:3px 8px;border-radius:6px;color:#48648d;background:#eef2fa}
+.db-list [data-tone=ok]{color:#097261;background:#def7ed}.db-list [data-tone=warn]{color:#8e5813;background:#fff2db}.db-list [data-tone=error]{color:#af3642;background:#ffe9eb}
+.db-site{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px}
+.db-site svg{max-width:100%;height:245px}
+.db-site button{display:flex;align-items:center;gap:8px;background:white;border:0;width:100%;padding:13px 8px;border-radius:7px;font:inherit;cursor:pointer;color:#365479}
+.db-site i{width:9px;height:9px;border-radius:3px}.db-site b{margin-left:auto}
+.db-table{width:100%;border-collapse:collapse;font-size:12px;text-align:center;margin-top:8px;color:#445d7a}
+.db-table td,.db-table th{padding:4px;border-top:1px solid #e6ecf4}
+.db-drawer{position:fixed;inset:0 0 0 auto;width:min(440px,95vw);height:100vh;max-height:100vh;margin:0;padding:0;border-radius:18px 0 0 18px}
+.db-drawer::backdrop{background:#182f545c}
+.db-drawer section{min-height:100%;padding:26px;box-sizing:border-box}
+.db-drawer header{border-bottom:1px solid #e3ebf4;padding-bottom:18px}
+.db-drawer h2{font-size:19px}.db-drawer button{font-size:20px;padding:2px 10px}
+

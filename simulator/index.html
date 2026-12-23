@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECFL · 仿真数据引擎</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183532;font:15px Arial,"Microsoft YaHei",sans-serif;--green:#14685e;--border:#dfe8e5}
+header{border-bottom:1px solid var(--border)}.wrap{max-width:1270px;padding:0 48px;margin:auto}
+header .wrap,.row,.actions{display:flex;align-items:center;gap:18px}header .wrap{height:72px}
+.logo{font:bold 23px Arial;color:var(--green);letter-spacing:1px;display:flex;align-items:center;gap:9px}
+.logo svg{width:31px}.grow{flex:1}small{font-size:13px;color:#647773}main{display:grid;grid-template-columns:375px 1fr;gap:60px}
+form{padding:42px 36px 36px 0;border-right:1px solid var(--border);min-height:calc(100vh - 72px)}
+h1{margin:0 0 30px;font-size:24px}h2{font-size:18px;margin:0}h3{font-size:14px;font-weight:400;color:#47655f;margin:25px 0 12px}
+button,a,input,select{font:inherit}button,a{border:0;border-radius:6px;background:none;color:var(--green);cursor:pointer;text-decoration:none;padding:10px}
+button:disabled{opacity:.5;cursor:wait}button:hover,a:hover{background:#e7f2ee}.primary,.primary:hover{background:var(--green);color:white;padding:12px 22px}
+select,input[type=number]{background:white;display:block;border:1px solid #c9d7d2;border-radius:6px;color:inherit;padding:10px;width:100%;margin-top:9px}
+.pair,.options{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+label{font-size:14px}.options{gap:13px 5px;margin-top:8px}.options label{display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--green);width:15px;height:15px;margin:0}
+.actions{margin-top:30px}.actions button{width:100%}#msg{line-height:1.7;font-size:14px;overflow-wrap:anywhere}
+section{padding-top:42px;min-width:0}.line{display:grid;grid-template-columns:minmax(130px,2fr) 1fr 1fr 78px 80px;align-items:center;text-align:right;border-bottom:1px solid var(--border);padding:13px 8px;width:100%;gap:4px;font-variant-numeric:tabular-nums}
+.line span:first-child{text-align:left;color:var(--green)}.line.head{color:#637571;font-size:13px;background:#f5f8f7;padding:13px 8px}
+.line.active{background:#eaf5f1;box-shadow:inset 3px 0 var(--green)}.line a{font-size:14px}.line small{display:block;font-size:12px;margin-top:5px}
+.pick{text-align:left;font-weight:bold;padding:6px}.row button{padding:5px;font-size:13px}
+#detail{padding:32px 0}.stats{display:flex;flex-wrap:wrap;gap:35px;margin:27px 0}
+.stats b{display:block;font:26px Arial;padding-bottom:6px}.chart{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+.bar{display:grid;align-items:center;grid-template-columns:minmax(110px,1fr) 1fr 34px;font-size:13px;gap:4px}.bar span:last-child{text-align:right}.bar i{height:6px;background:#4b958a;border-radius:3px}
+#dir{margin:25px 0 0;overflow-wrap:anywhere;display:block;font:12px/1.8 Consolas,monospace}
+[hidden]{display:none!important}
+@media(max-width:940px){main{display:block}.wrap{padding:0 18px}form{min-height:auto;border:0;padding:28px 0 0}section{padding:22px 0}.chart{grid-template-columns:1fr}.line{grid-template-columns:1.7fr 1fr 1fr 55px;font-size:13px}.line>span:nth-child(4){display:none}header small{display:none}.stats{gap:16px}}
+</style></head>
+<body><header><div class="wrap"><div class="logo"><svg viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M26 5H14A10 10 0 0 0 4 15v4A10 10 0 0 0 14 29h12 M25 11H15a5 5 0 0 0-5 5v2a5 5 0 0 0 5 5h10M16 17h11"/></svg>ECFL</div>仿真数据引擎<span class="grow"></span><small>食管癌专病　/　本地生成</small></div></header>
+<div class="wrap"><main><form id="form"><div class="row" style="margin-bottom:24px;gap:5px"><h1 style="margin:0">新建批次</h1><span class="grow"></span><a href="/diagnoses" target="_blank" rel="noopener">诊断样本 ↗</a><a href="/samples" target="_blank" rel="noopener">综合样本 ↗</a></div>
+<label>数据集<select id="profile"><option value="clinical">临床仿真 · 详版报告</option><option value="standard">标准病例</option><option value="fault">异常回归</option><option value="scale">性能测试 · JSONL</option></select></label>
+<div class="pair"><label>患者人数<input id="count" type="number" min="1" max="1200" required value="48"></label><label>随机种子<input id="seed" type="number" required value="261225" min="1" max="999999"></label></div>
+<div id="mediaArea" class="pair"><label>配图人数<input type="number" id="media" min="0" max="100" value="0" required></label><label>每序列切片数<input type="number" id="slices" min="2" max="64" required value="16"></label></div>
+<div id="routeArea"><div class="row"><h3>诊疗路径</h3><span class="grow"></span><button type="button" id="toggle">全选 / 清空</button></div><div id="options" class="options"></div></div>
+<div id="faultArea" hidden></div>
+<div class="actions"><button id="make" class="primary">生成并校验</button></div><p id="msg" role="status"></p>
+</form><section><h1>生成记录</h1><div class="line head"><span>批次</span><span>人数</span><span>事件数</span><span>校验</span><span></span></div><div id="history"></div><div id="detail"></div></section></main></div>
+<script>
+const $=s=>document.getElementById(s),num=v=>Number(v).toLocaleString('en-US')
+const names={clinical:'临床仿真',standard:'标准病例',fault:'异常回归',scale:'性能测试'}
+const node=(tag,str='',cls='')=>{const el=document.createElement(tag);el.textContent=str;el.className=cls;return el}
+let picked='',initialized=false,pending='',timer
+$('profile').onchange=()=>{
+ const mode=$('profile').value
+ $('count').max=mode==='scale'?100000:1200
+ $('count').value={clinical:48,standard:120,fault:60,scale:10000}[mode]
+ $('seed').value={clinical:261225,standard:202612,fault:202613,scale:202614}[mode]
+ $('mediaArea').hidden=!['standard','clinical'].includes(mode);$('routeArea').hidden=mode==='fault';$('faultArea').hidden=mode!=='fault'
+}
+$('count').oninput=()=>{$('media').value=Math.min(+$('count').value,+$('media').value)}
+$('toggle').onclick=()=>{const boxes=[...$('options').querySelectorAll('input')],val=!boxes.every(x=>x.checked);boxes.forEach(x=>x.checked=val)}
+function render(data){
+ if(!initialized){
+  for(const [id,text] of Object.entries(data.routes)){const l=node('label'),b=node('input');b.type='checkbox';b.checked=true;b.value=id;l.append(b,text);$('options').append(l)}
+  $('faultArea').append(node('h3','轮流注入 · 每人一项'))
+  for(const text of Object.values(data.faults))$('faultArea').append(node('p',text))
+  initialized=true
+ }
+ const h=$('history');h.replaceChildren()
+ const all=data.runs.slice().reverse()
+ if(!all.some(x=>x.id===picked))picked=(all.find(x=>x.id==='diagnosis-16')||all[0]||{}).id
+ for(const run of all){
+  const row=node('div','','line'+(picked===run.id?' active':''))
+  const tag=node('button',names[run.profile],'pick');tag.append(node('small',run.id));tag.onclick=()=>{picked=run.id;render(data)}
+  const a=node('a',run.verified?'下载 ↓':'');a.href='/download/'+run.id
+  row.append(tag,node('span',num(run.people)),node('span',num(run.events)),node('span',run.verified?'通过':'待校验'),a);h.append(row)
+  if(picked!==run.id)continue
+  const d=$('detail');d.replaceChildren()
+  const title=node('div','','row');title.append(node('h2',names[run.profile]),node('span','','grow'),node('small','种子 '+run.seed));d.append(title)
+  const stats=node('div','','stats')
+  for(const [txt,val] of [['住院',run.stays],['标本',run.specimens],['检验结果',run.labs],['影像序列',run.series],['批次索引',run.indexes]]){
+   const cell=node('div');cell.append(node('b',num(val)),node('small',txt));stats.append(cell)
+  }
+  const group=run.profile==='fault'?run.errors:run.routes,scale=Math.max(...Object.values(group))
+  const chart=node('div','','chart')
+  for(const [k,v] of Object.entries(group)){
+    const bar=node('div','','bar'),i=node('i');i.style.width=(100*v/scale)+'%'
+    bar.append(node('span',data.routes[k]||data.faults[k]),i,node('span',num(v)));chart.append(bar)
+  }
+  const dir=node('small',run.path);dir.id='dir';d.append(stats,node('h3',run.profile==='fault'?'异常类型':'诊疗路径'),chart,dir)
+ }
+}
+async function update(){
+ const data=await fetch('/state').then(r=>r.json()),j=data.job
+ const busy=['busy','verifying'].includes(j.state)
+ $('make').disabled=busy
+ if(busy){pending=j.id;$('msg').textContent=j.state==='busy'?'正在生成　'+j.done+' / '+j.total:'正在核对报告与索引';timer=setTimeout(update,1250)}
+ else if(j.state==='error')$('msg').textContent=j.error
+ else if(pending&&pending===j.id){picked=pending;pending='';$('msg').textContent='生成完成，校验通过'}
+ render(data)
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault();clearTimeout(timer);$('make').disabled=true
+ const payload=Object.fromEntries(['profile','count','media','seed','slices'].map(k=>[k,$(k).value]))
+ payload.choices=[...$('options').querySelectorAll('input')].filter(el=>el.checked||payload.profile==='fault').map(el=>el.value)
+ try{const result=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json','X-Generator':'1'},body:JSON.stringify(payload)}).then(r=>r.json())
+ if(result.error)throw Error(result.error)
+ pending=result.id;await update()}catch(e){$('msg').textContent=e.message;$('make').disabled=false}
+}
+update()
+</script></body></html>

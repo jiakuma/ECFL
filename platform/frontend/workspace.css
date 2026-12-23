@@ -1,0 +1,91 @@
+/* Application chrome. Clinical media viewports own their display settings. */
+#app{--ink:#203337;--tea:#106b60;--wash:#e9f4f1;--line:#dfe7e6;--muted:#576c71;color:var(--ink);font:14px/1.5 "Microsoft YaHei UI","Microsoft YaHei",Arial,sans-serif;font-variant-numeric:tabular-nums}
+#app h1{font-size:22px;line-height:1.4;letter-spacing:.02em}
+#app small{font-size:13px}#app :focus-visible{outline-offset:1px}#app #main:focus{outline:0}
+#app button,#app input,#app select,#app textarea{border-radius:5px}
+#app button{transition:background-color .12s,color .12s,border-color .12s}
+#app button.primary:hover:not(:disabled){background:#07564e}
+#app input::placeholder,#app textarea::placeholder{color:#718386}
+.startup{margin:20vh auto;text-align:center;color:var(--muted)}
+.wordmark{display:flex;align-items:center;gap:10px;font:700 23px/1 Arial;letter-spacing:1.6px}
+.wordmark svg{width:27px;height:27px}
+.access{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(370px,46%) 1fr;align-items:center;background:white}
+.accessArt{align-self:stretch;background:#103f40;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(32px,4vw,76px);color:white}
+.plate{align-self:center;width:min(100%,60vh);margin:40px 0;transform:rotate(-12deg);color:#91b8ae}
+.account{width:min(420px,80%);margin:54px auto}.account .wordmark{display:none}
+#app .account h1{font-size:30px;letter-spacing:.04em}.accessNote{color:var(--muted);margin:10px 0 32px}
+#app .loginRow{width:100%;display:flex;align-items:center;gap:14px;padding:14px 10px;border-radius:0;text-align:left;border-top:1px solid var(--line);background:white}
+#app .loginRow:hover{background:#f1f7f6}.loginRow .seal{display:grid;place-items:center;background:#ebf3f1;color:#25645b;width:36px;height:36px;font-size:15px;border-radius:50%}
+.loginRow strong{font-size:15px}.loginRow small{margin-left:auto}.loginRow svg{color:#67827e}
+#app .isolated{margin-top:20px;color:var(--tea);padding-top:22px}.account>button:last-of-type:not(.isolated){border-bottom:1px solid var(--line)}
+.desk{--rail:184px;--bar:60px;background:#f3f6f6;min-height:100vh}
+.skip{position:fixed;left:-999px;top:0}.skip:focus{left:0;background:white;z-index:200}
+.modnav{width:var(--rail);position:fixed;inset:0 auto 0 0;background:#13383b;color:#e3eeec;z-index:15;display:flex;flex-direction:column;overflow-y:auto}
+.modnav .wordmark{padding-left:23px;min-height:var(--bar);color:white;gap:11px;margin-bottom:10px}
+.modnav .wordmark svg{color:#89d9c7}
+.navGroup{font-size:12px;letter-spacing:.1em;color:#9fbdba;padding:20px 22px 8px}
+#app .modnav button{display:flex;align-items:center;gap:13px;background:transparent;color:inherit;width:calc(100% - 20px);margin:3px 10px;padding:11px 13px;text-align:left;white-space:nowrap}
+#app .modnav button svg{flex:none;color:#b0cac6}
+#app .modnav button:hover{background:#20484a;color:white}
+#app .modnav button[aria-current]{background:#246159;color:white;font-weight:600;box-shadow:inset 3px 0 #86dfc8}
+#app .modnav button[aria-current] svg{color:#a3efda}
+#app .modnav .fold{margin-top:auto;margin-bottom:16px;color:#a9c4c2}
+#app .modnav :focus-visible{outline-color:white}
+.deskBody{margin-left:var(--rail)}
+.topbar{height:var(--bar);display:flex;gap:14px;align-items:center;padding:0 28px;background:white;border-bottom:1px solid var(--line)}
+.product{font-size:16px;letter-spacing:.04em}.env{font-size:12px;color:#805920;background:#fcf6e9;border:1px solid #f2e4cb;padding:1px 7px;border-radius:4px;white-space:nowrap}
+.topbar button,.org{display:flex;align-items:center;gap:7px}.org svg,.topbar button svg{color:var(--muted);width:17px;height:17px;flex:none}
+.org select{padding:6px 0;border:0;font-weight:500}.org{padding:0 14px;border-inline:1px solid var(--line);min-width:0}.topbar .leave{padding:7px}
+.findMod{padding:6px 8px;color:var(--muted);font-size:13px}.findMod kbd{font:12px Arial;padding:3px 5px;border-radius:4px;background:#f2f5f5}
+.mobileMark{display:none}
+#main{max-width:1580px;margin:auto;padding:26px 30px 48px;min-width:0}
+#main>.row:first-child,#main>section>.row:first-child{flex-wrap:wrap}
+#main .hero>div>small:first-child,#main .registry>.row:first-child>div>small{display:none}
+#main .research .hero,#main .registry>.row:first-child{margin-bottom:19px}
+#main .research .hero>div>h1{margin:0}
+#main .research article{background:white;border-radius:7px;border:1px solid #dce5e4;padding:20px 22px;box-shadow:0 1px 2px #172d3204}
+#main .research .tint{border-top:3px solid #387f76;padding-top:18px}
+#main .research .grid{gap:18px;grid-template-columns:minmax(340px,36%) minmax(0,1fr)}
+#main .research article h2{font-size:16px}
+#main .research .info{background:#eef6f4;border-left:3px solid #6fa79d;border-radius:2px;padding:10px 14px}
+#main .research .line{padding:10px 0}#main .research .line:last-child{padding-bottom:0}
+#main .research .metric{font-size:24px;color:#15594f}
+#main .research details summary:hover{color:var(--tea)}
+#main .registry .stats{border:1px solid var(--line);border-radius:7px;background:white;overflow:hidden;gap:0;margin:0 0 18px}
+#main .registry .stats button{display:flex;justify-content:space-between;align-items:center;background:white;border-radius:0;padding:17px 22px;border-right:1px solid var(--line)}
+#main .registry .stats button:hover{background:var(--wash)}
+#main .registry .stats b{margin:0;font-size:23px}
+#main .registry>nav{gap:4px}#main .registry>nav button{background:transparent;border-radius:0}
+#main .registry .scroll,#main .registry article{background:white;border:1px solid var(--line);border-radius:6px}
+#main .registry article{padding:16px;margin-top:14px}
+#main .registry .scroll tr:hover td button{background:transparent}
+#main .registry .scroll tr:hover td button.badge{background:#fff0d9}
+#main .registry .scroll td{padding-block:11px}
+.desk:is([data-page="materials"],[data-page="governance"],[data-page="admin"]) #main{background:white;max-width:1500px;min-height:calc(100vh - var(--bar))}
+#main .patientTabs{margin:14px 0 18px}#main .patientTabs button{border-radius:0}
+#main .course .workspace{border-radius:5px}
+#main .course .rail button.chosen{box-shadow:inset 3px 0 var(--tea)}
+#main .course article h2{font-size:21px}
+#app .jump{padding:0;border:1px solid var(--line);border-radius:9px;width:min(460px,94vw);color:var(--ink);margin:13vh auto auto;box-shadow:0 25px 80px #10242236}
+.jump::backdrop{background:#102e344d}.jump section{padding:12px}.jump input{width:100%;margin-bottom:8px}.jump button{width:100%;display:flex;align-items:center;gap:12px}.jump .hot{color:var(--tea);background:var(--wash)}.jump small{display:block;padding:14px 8px 4px}
+@media(min-width:1021px){
+.desk.compact{--rail:66px}.compact .modnav span,.compact .navGroup{display:none}.compact .modnav .wordmark{padding-left:19px}.compact .modnav nav{padding-top:26px}
+}
+@media(min-width:1021px) and (max-width:1200px){.desk{--rail:144px}.topbar{padding:0 16px;gap:9px}#main{padding:20px 16px}#main .research .grid{grid-template-columns:minmax(300px,40%) minmax(0,1fr)}}
+@media(max-width:1020px){
+.desk{--rail:0px;--bar:56px;padding-top:var(--bar)}.topbar{position:absolute;left:0;right:0;top:0;padding:0 16px;gap:9px}.mobileMark{display:inline-flex;color:var(--tea)}.mobileMark svg{width:24px;height:24px}
+.modnav{position:static;width:100%;padding:0;background:white;border-bottom:1px solid var(--line);color:#375151;overflow:visible}
+.modnav nav{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;padding:0 14px}
+#app .modnav button{flex:none;padding:12px 7px;justify-content:center;border-radius:0;width:auto;margin:0;gap:6px}
+#app .modnav button[aria-current],#app .modnav button:hover{box-shadow:inset 0 -3px var(--tea);background:var(--wash);color:var(--tea)}
+#app .modnav button svg,#app .modnav .fold,.modnav .wordmark,.navGroup{display:none}
+#main{padding:19px 16px 36px}#main .registry .stats button{padding:12px 14px}
+}
+@media(max-width:900px){#main .research .grid{grid-template-columns:1fr;gap:0}.access{display:block;padding:8vh 0}.accessArt{display:none}.account{width:min(420px,90%);margin:auto}.account .wordmark{display:flex;color:var(--tea);margin-bottom:36px}}
+@media(max-width:760px){
+.topbar .product,.findMod kbd,.findMod span,.org svg,.topbar .findMod{display:none}.topbar{gap:7px;padding:0 12px}.identity{white-space:nowrap}.org{border:0;padding:0;flex-shrink:1}.org select{font-size:13px;width:100%;text-overflow:ellipsis}
+#main{padding:16px 12px 30px}#app h1{font-size:20px}#app .loginRow{gap:8px;padding:13px 3px}.loginRow strong{font-size:14px}#app .loginRow small{font-size:12px}#app .account h1{font-size:26px}
+#main .registry .stats button{border-bottom:1px solid var(--line);padding:9px 12px}#main .registry .stats b{font-size:20px}
+#main .research article{padding:14px}#main .research .hero{gap:9px}#main .research .hero select{max-width:100%}
+#main .patientTabs{gap:4px;margin:9px 0 15px}
+}

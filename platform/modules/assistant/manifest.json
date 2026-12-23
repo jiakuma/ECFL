@@ -1,0 +1,1 @@
+{"id":"assistant","label":"科研助手","version":1,"uses":["projects.access.v1","projects.sources.v1","cohorts.evaluate.v1","registry.snapshot.v1"]}

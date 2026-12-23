@@ -1,0 +1,1 @@
+{"id":"imaging","version":2,"label":"医学影像","tab":true,"workspace":{"org":"IDC","label":"公开 CT 阅片 · 数字病理"},"uses":["governance.events.v1","governance.read.v1"],"permissions":["read-published"]}

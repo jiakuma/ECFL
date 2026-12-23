@@ -1,0 +1,1 @@
+{"id":"overview","label":"数据总览","version":1,"uses":["patient.roster.v1","governance.events.v1","registry.snapshot.v1"]}

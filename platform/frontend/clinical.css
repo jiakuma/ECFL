@@ -1,0 +1,160 @@
+/* Patient desktop — a single identity strip over separate navigation and reading surfaces. */
+#main .patientPage.dossier .facts{margin:0;padding:13px 20px;border-top:1px solid var(--line)}
+#main .facts h2{display:none}
+#main .facts dl{display:flex;align-items:baseline;margin:0;gap:6px 12px;flex-wrap:wrap;font-size:13px}
+#main .facts dd{margin-right:16px}
+#main .archive{background:white;margin-top:16px;border-radius:10px;border:1px solid var(--line);overflow:hidden}
+#main .archive nav{display:flex;gap:20px;padding:0 20px;border-bottom:1px solid var(--line)}
+#main .archive nav button{display:flex;align-items:center;gap:8px;border-radius:0;border-bottom:3px solid transparent;padding:15px 7px;font-size:15px}
+#main .archive nav button[aria-pressed=true]{color:var(--tea);font-weight:600;border-color:var(--tea)}
+#main .archive .embedded{padding:14px 22px 20px;border:0;margin:0}
+#main .archive .embedded h2{margin:0;border:0;padding:0;font-size:15px}
+#main .archive nav+.embedded h2{display:none}
+#main .archive .embedded>.row:first-child button{border:1px solid #bad5cd}
+#main .archive .fileDesk{margin-top:0}
+@media(min-width:1141px){
+ #main .archive nav+.embedded{display:grid;grid-template-columns:198px minmax(0,1fr) auto;column-gap:22px}
+ #main .archive nav+.embedded>.row:first-child{grid-column:3;grid-row:1;align-self:start;gap:5px}
+ #main .archive nav+.embedded>.fileDesk,#main .archive nav+.embedded .fileList{display:contents}
+ #main .archive nav+.embedded .formats{grid-column:1;grid-row:1/100}
+ #main .archive nav+.embedded .fileList>*{grid-column:2/4}
+ #main .archive nav+.embedded .fileList .toolbar{grid-column:2;grid-row:1}
+ #main .archive nav+.embedded .toolbar input{width:auto;flex:1;min-width:140px}
+}
+@media(max-width:1140px){#main .archive .embedded .fileDesk{margin-top:10px}}
+.mastPattern{display:none}
+.factRow,.labTools{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+#main .factRow button{background:transparent;text-align:left;display:flex;align-items:baseline;gap:8px;padding:4px 12px 4px 0}
+#main .factRow button:hover{text-decoration:underline}
+#main .reportMast .meta{display:flex;flex-wrap:wrap;gap:5px 19px}
+#main .labTools{margin:7px 0;min-height:28px}
+#main .labTools .alertFilter{display:flex;align-items:center;padding:0;cursor:pointer;font-size:13px}
+#main .labTools input{accent-color:#bc6131}
+.labTable{container-type:inline-size}
+.labGrid{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:stretch;--metrics:1.5fr 1.07fr 1fr .94fr;--columns:1.5fr 1.07fr 1fr .94fr 96px}
+.labGrid.labLegend{grid-template-columns:var(--columns);background:#eff4f6;color:#536973;font-size:13px;border-radius:5px}
+.labLegend span{padding:10px}
+#main .labGrid .labRow{display:grid;grid-template-columns:var(--metrics);line-height:1.5;align-items:center;padding:6px 0;gap:0;border:none;background:none;color:var(--ink)}
+#main .labGrid .labRow>span{padding:0 10px;min-width:0}
+#main .labGrid .labRow strong{font-size:17px;letter-spacing:.01em}
+#main .labGrid .labRow small{display:block;font-size:12px;color:#647e89;margin-top:1px}
+#main .labGrid .labRow>span:first-child{font-weight:600}
+#main .labGrid .labRow>span:first-child small{font-family:Consolas,monospace;font-weight:400}
+.labRecord{border-bottom:1px solid #e5ebee}
+.labRecord:hover{background:#f3f9f8}
+.labRecord.flagged{background:#fff8ef;box-shadow:inset 3px 0 #cc7634}
+.labRecord.flagged strong{color:#9d4d16}
+#main .labGrid .spark{display:flex;align-items:center;justify-content:center;background:transparent;color:#178577;padding:8px}
+#main .labGrid .spark:hover{background:#e6f5ef}
+.spark svg[viewBox="0 0 72 26"]{width:74px}
+.trendNote{font-size:12px;color:var(--muted);margin:14px 5px}
+@container(max-width:570px){
+ .labGrid{grid-template-columns:minmax(0,1fr) 62px;--columns:1.5fr 1.07fr 1fr .94fr 62px}
+ #main .labGrid .labRow>span,.labLegend span{padding-inline:5px}
+ #main .labGrid .spark svg{max-width:100%}
+}
+@container(max-width:440px){
+ .labGrid{grid-template-columns:minmax(0,1fr) 50px;--metrics:1.26fr 1fr 1fr;--columns:1.26fr 1fr 1fr 50px}
+ .labGrid span:nth-child(4){display:none}
+ .labGrid.labLegend{font-size:12px}
+ #main .labGrid .labRow{font-size:13px}
+}
+@media(min-width:961px){
+ #main:has(.patientPage){padding:18px 22px 32px}
+ #main .patientPage{display:grid;grid-template-columns:auto minmax(0,1fr);padding:0;align-items:center;box-shadow:none;border:0;background:transparent}
+ #main .patientPage>*{grid-column:1/-1;min-width:0}
+ #main .patientPage>.patientBand,#main .patientPage>.patientTabs{background:#113f46;color:#fff;min-height:64px;display:flex;flex-wrap:nowrap;gap:13px;margin:0;padding:0 18px;border:0}
+ #main .patientPage>.patientBand{grid-column:1;border-radius:10px 0 0 10px}
+ #main .patientPage>.patientTabs{grid-column:2;border-radius:0 10px 10px 0;justify-content:flex-end}
+ #main .patientPage:not(:has(.patientTabs))>.patientBand{grid-column:1/-1;border-radius:10px}
+ #main .patientPage>.patientBand h1{font-size:21px;white-space:nowrap}
+ #main .patientPage>.patientBand button,#main .patientPage>.patientTabs button{background:transparent;color:#daedec;border:0;box-shadow:none;font-size:14px;white-space:nowrap;border-radius:6px;padding:9px 13px}
+ #main .patientPage>.patientBand.row:first-child button:first-child{color:#def3ee;padding-left:0;border-right:1px solid #ffffff35;border-radius:0}
+ #main .patientPage>.patientBand button.primary{border:1px solid #86b5b24d;font-size:13px;padding:5px 10px}
+ #main .patientPage>.patientTabs button.on{color:#0f514a;background:#e0f5ee}
+ #main .patientPage>.patientBand button:hover,#main .patientPage>.patientTabs button:not(.on):hover{background:#ffffff14}
+ #main .patientPage>.patientBand small,#main .patientPage>.patientTabs small{color:#c4dfdf;white-space:nowrap}
+ #main .patientPage>.patientTabs small{order:-1;margin-right:auto}
+ #main .patientPage>.patientTabs .grow,#main .patientPage>.patientBand .grow{display:none}
+ #main .patientPage .facts{background:#fff;border-radius:0 0 9px 9px}
+ #main .patientPage:not(.reading,.dossier)>:nth-child(3){margin-top:14px;padding:20px 24px;background:white;border-radius:10px}
+ #main .course{margin-top:16px;background:white;padding:18px 24px;border-radius:10px}
+ #main .course.split{display:grid;grid-template-columns:clamp(270px,24vw,342px) minmax(0,1fr);grid-template-rows:auto auto;gap:0 16px;align-items:start;padding:0;background:transparent}
+ #main .course.split>[role]{grid-column:1/-1;grid-row:1;background:#fff7e7;padding:10px 14px}
+ #main .course.split>.workspace{box-shadow:none}
+ #main .course.split .labLegend{position:relative}
+ #main .course.split .rail button.chosen{background:#dff1ed}
+ #main .patientPage .patientBand:focus-within :focus-visible,#main .patientPage .patientTabs :focus-visible{outline-color:white}
+ #main .course.split .labRow small{line-height:1.28}
+ #main .course.split .labRow strong{font-size:16px}
+ #main .course.split .labRow{line-height:1.4}
+ #main .course.split .labRecord .spark svg[viewBox="0 0 72 26"]{max-height:24px}
+ #main .course.split>.workspace{display:contents}
+ #main .course.split .courseNavigator{grid-column:1;grid-row:2;position:sticky;top:12px;max-height:calc(100vh - 26px);display:flex;flex-direction:column;min-width:0}
+ #main .course.split .tools{flex:none;gap:3px;background:white;padding:14px 14px 10px;border-radius:10px 10px 0 0}
+ #main .course.split .tools small{display:none}
+ #main .course.split .tools button{font-size:13px;gap:5px;padding:8px}
+ #main .course.split aside{min-height:0;display:flex;flex-direction:column;background:white;padding:2px 16px 14px;border-radius:0 0 10px 10px;min-width:0}
+ #main .course.split .rail{margin-top:3px;max-height:none;min-height:0;overscroll-behavior:contain;padding-right:4px}
+ #main .course.split .rail button{padding:9px 10px}
+ #main .course.split .rail button b{font-size:14px}
+ #main .course.split .rail h4{margin-top:9px}
+ #main .course.split .count{margin-top:5px;gap:6px}
+ #main .course.split .count button{font-size:13px;padding:7px}
+ #main .course.split .filters>*{padding:8px 9px;font-size:13px}
+ #main .course.split article{grid-column:2;grid-row:2;min-width:0;background:white;border:1px solid #dde6ea;border-radius:10px;overflow:hidden;padding:0 24px 20px;box-shadow:var(--shadow)}
+ #main .course.split .reportMast{position:relative;isolation:isolate;background:linear-gradient(110deg,#f1f8f6,#e4f1ef);margin:0 -24px;padding:15px 24px 9px;overflow:hidden}
+ #main .reportMast .mastPattern{display:block;position:absolute;right:0;top:0;width:215px;color:#42887c;opacity:.16;z-index:-1}
+ #main .reportMast .meta{margin:5px 0 9px;font-size:13px}
+ #main .factRow{border-top:1px solid #cfe3de;padding-top:8px;gap:4px 11px}
+ #main .course article .sub{padding:0;margin:0 0 8px;gap:24px}
+ #main .course article .sub button{padding:10px 2px;background:none;border-radius:0;border-bottom:3px solid transparent}
+ #main .course article .sub button.on{border-color:var(--tea)}
+}
+@media(min-width:961px) and (max-width:1180px){
+ #main .patientPage>.patientBand,#main .patientPage>.patientTabs{gap:6px;padding-inline:10px}
+ #main .patientPage>.patientTabs button{padding-inline:8px}
+ #main .course.split article{padding-inline:15px}
+ #main .course.split .tools button{padding-inline:6px}
+}
+@media(max-width:760px){
+ #main .archive .embedded{padding:10px}
+ #main .archive nav{padding-inline:10px;gap:4px}
+ #main .archive nav button{font-size:14px}
+ #main .labTools{gap:6px}
+ #main .factRow{gap:2px}
+ #main .factRow button{font-size:13px}
+}
+
+.studyMeta time{display:block;color:var(--muted);margin-top:5px}
+.studySearch{margin:16px 0}
+@media(min-width:961px){
+ #main .studyDesk .shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:14px}
+ #main .studyDesk .study{border-radius:9px;border:1px solid var(--line);padding:13px;grid-template-columns:128px minmax(0,1fr);gap:11px 18px}
+ #main .studyDesk .study.chosen{border-color:var(--tea)}
+ #main .studyDesk .thumbnail{grid-row:1/3;height:138px}
+ #main .studyDesk .thumbnail img{height:100%;max-height:138px;object-fit:contain}
+ #main .studyDesk .studyMeta{align-self:start}
+ #main .studyDesk .studyMeta strong{font-size:16px}
+ #main .studyDesk .studyMeta p{margin:4px 0;font-size:13px}
+ #main .studyDesk .studyAct{flex-wrap:wrap;gap:7px}
+ #main .studyDesk .studyAct button{padding:7px 11px}
+ #main .studyDesk .studyAct button.primary{background:#e9f4f0;color:#095c54;border-color:transparent}
+ #main .studyDesk .studyAct button.primary:hover{background:var(--tea);color:white}
+ #main .studyDesk .studySearch input{width:320px}
+ #main .patientPage>.patientBand{min-width:0}
+ #main .patientPage>.patientBand h1,#main .patientPage>.patientBand .patientCode{white-space:normal;overflow-wrap:anywhere}
+ #main .patientPage{grid-template-columns:minmax(0,auto) minmax(370px,1fr)}
+ #main .patientPage>.patientBand{align-self:stretch}
+ #main .patientPage>.patientTabs{align-self:stretch}
+}
+
+@media(min-width:961px){
+ #main .course.split .reportMast .meta{margin:3px 0 6px}
+ #main .course.split .reportMast .factRow{padding-top:4px}
+ #main .course.split .reportMast{padding-block:11px 6px}
+ #main .course.split .labTools{margin:4px 0}
+ #main .course.split .labLegend span{padding-block:7px}
+ #main .course.split .labRecord .labRow{margin:0;padding-block:5px;min-height:50px}
+ #main .course.split .labRecord .spark{margin:0;padding-block:4px}
+}

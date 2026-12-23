@@ -1,0 +1,1 @@
+{"id":"registry","version":1,"label":"专病库","uses":["patient.roster.v1","governance.events.v1","governance.read.v1"],"permissions":["read-published","write"]}

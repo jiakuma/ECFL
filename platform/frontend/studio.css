@@ -1,0 +1,191 @@
+﻿/* Desktop artwork is decorative. Preserve the original clinical viewer surfaces. */
+.pageArt,.metricArt,.navSymbol,.roleArt,.accessLock,.constellation,.quickLinks,.patientTabs button svg,.busyArt,.startup img,.timelineArt{display:none}
+.brandIcon{width:30px;height:30px}
+.appTile{width:32px;height:32px}
+@media(min-width:1021px){
+#app{--ink:#172e50;--muted:#566981;--line:#dce5f1;--wash:#edf3ff;--tea:#265cce;--shadow:0 4px 16px #21396908,0 1px 3px #273d6506}
+#app .desk{background:#f3f6fc}
+#app .topbar{background:#fff;border-bottom:1px solid #e3eaf4}
+#app .identity i{color:#215bcb;background:#e4eeff}
+#app .findMod{background:#f6f8fc;border-color:#e0e7f1;padding:6px 10px}
+#app .modnav{background:linear-gradient(#fff 55%,#f1f6ff);color:#465974;border-right:1px solid var(--line)}
+#app .modnav .wordmark{color:#183759;min-height:var(--bar);border-bottom:1px solid #e3eaf4;font-size:24px}
+#app .modnav .brandIcon{width:34px;height:34px;flex:none}
+#app .compact .modnav .wordmark{padding-left:15px}
+#app .modnav .navGroup{color:#697e9a;font-weight:500}
+#app .modnav nav button{border-radius:10px;font-weight:500;gap:12px}
+#app .modnav button:hover{background:#eff5ff;color:#244fbb}
+#app .modnav nav button[aria-current]{color:#1e54ce;background:linear-gradient(100deg,#e2edff,#ecf5ff);font-weight:650;box-shadow:none}
+#app .modnav nav button svg{display:none}
+.navSymbol{display:block;width:23px;height:23px;flex:none}
+#app .compact .modnav nav button{justify-content:center}
+#app .modnav .fold svg{color:#52668a}
+#app .navArt{color:#78a8f0;opacity:.35;max-height:145px}
+#app .modnav .fold{border-top:1px solid #dee8f6;border-radius:0;color:#526580}
+#app button.primary:not(:disabled){background:linear-gradient(110deg,#3564df,#265bcf);box-shadow:0 3px 8px #2959c125;color:white;border-radius:8px}
+#app button.primary:not(:disabled):hover{background:#1848bb;color:white}
+#app :is(input:not([type=checkbox],[type=range]),textarea,select):focus-visible{outline:2px solid #5180ec}
+#app :is(input,select,textarea){accent-color:#3568dc}
+#app .desk :is(th,.line.head,.record.legend){background:#f4f7fc;color:#506483;font-weight:600}
+#app .jump{width:560px;padding:6px;border-radius:18px}
+#app .jump button{border-radius:10px;padding:6px 14px;font-weight:550}
+#app .jump .appTile{width:39px;height:39px}
+#app .jump input{border-radius:9px;background:#f4f7fc;padding:13px}
+#app .jump::backdrop{background:#13244461;backdrop-filter:blur(5px)}
+#app .startup img{display:block;width:96px;margin:0 auto 18px}
+
+/* Entry */
+#app .access{grid-template-columns:51% 49%;background:#fff}
+#app .accessArt{background:radial-gradient(ellipse at 48% 46%,#f3fbff 3%,transparent 60%),linear-gradient(145deg,#dcedff,#d1e8ff 52%,#d5fcf4);color:#163961}
+#app .accessArt:before{content:"";position:absolute;inset:auto 0 0;aspect-ratio:3;mask-image:linear-gradient(transparent,#000 78%);background:url(/studio/F02.webp) center bottom / 100% auto no-repeat;mix-blend-mode:multiply;opacity:.64;z-index:-1}
+.accessArt .plate,.loginRow .seal,#app .loginRow .seal,#app .loginRow.isolated>svg:first-of-type{display:none}
+#app .accessArt .wordmark{font-size:30px}
+.accessArt .brandIcon{width:43px;height:43px}
+.constellation{display:grid;margin-block:auto;position:relative;align-self:center;width:min(100%,66vh);aspect-ratio:1;place-items:center}
+.orbit{position:absolute;inset:4%;border-radius:50%;border:1px solid #ffffffd9;box-shadow:inset 0 0 64px #ffffff50,0 0 24px #5781bb12}
+.orbit.inner{inset:17%;background:linear-gradient(145deg,#ffffff90,#ffffff14);border:2px solid #ffffffbf}
+.constellation img{position:absolute;width:23%;filter:drop-shadow(0 16px 12px #31589125)}
+.constellation .core{width:63%;transform:rotate(-9deg)}
+.constellation .G10{left:4%;top:4%;transform:rotate(-10deg)}
+.constellation .G03{right:0;top:14%;transform:rotate(15deg)}
+.constellation .G08{width:26%;bottom:1%;left:15%}
+#app .account{width:min(445px,78%);margin:32px auto}
+#app .account h1{color:#183457;font-size:32px;letter-spacing:.02em}
+#app .loginRow{background:white;border:1px solid #e1e9f3;border-radius:14px;margin:10px 0;padding:9px 16px 9px 10px;box-shadow:0 3px 12px #4664a008}
+#app .loginRow:hover{background:#f3f8ff;border-color:#a8c6fc;color:#164bb4}
+#app .loginRow .roleArt{display:block;width:48px;height:48px}
+#app .loginRow.isolated{margin-top:24px;background:#eff6ff}
+#app .accessNote{margin-bottom:24px}
+#app .accessLock{display:block;width:126px;margin:auto}
+#app .accessLock+svg{display:none}
+
+/* Workspaces */
+#app #main .studioHeading{margin:0 0 16px;align-items:center;gap:12px;min-height:60px}
+#app #main .studioHeading h1{margin:0;letter-spacing:.015em;font-size:23px}
+.pageArt{display:block;flex:none;width:58px;height:58px;object-fit:contain}
+#app #main .roster>.studioHeading small{background:#e1ecff;color:#2352aa;padding:3px 11px;border-radius:14px;font-weight:600}
+.quickLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:0 0 18px}
+#main .quickLinks button{position:relative;display:flex;align-items:center;gap:15px;font-size:16px;background:linear-gradient(105deg,#fff,#e2efff);padding:10px 22px;border-radius:14px;color:#203e6a;border:1px solid #d9e6fa;overflow:hidden}
+#main .quickLinks button:nth-child(2){background:linear-gradient(105deg,#fff,#dcf6f0);border-color:#ccebe8;color:#185d61}
+#main .quickLinks button:nth-child(3){background:linear-gradient(105deg,#fff,#eae6ff);border-color:#e0def7;color:#4a4987}
+#main .quickLinks button:after{content:"";position:absolute;right:-30px;bottom:-65px;border:1px solid #fff;border-radius:50%;width:155px;height:130px;box-shadow:0 0 0 12px #ffffff38,0 0 0 26px #ffffff3d;pointer-events:none}
+#main .quickLinks button>img{width:62px;height:62px;object-fit:contain}
+#main .quickLinks button>svg{margin-left:auto;z-index:1}
+#main .quickLinks button:hover,#main .registry .stats button:hover{border-color:#88adff;box-shadow:0 5px 14px #2d569319}
+#app #main :is(.listBody,.research article,.registry .scroll,.archive,.studyDesk .study){border-radius:14px;box-shadow:var(--shadow);border-color:#e1e9f3}
+#app .personCell .initial{font-style:normal;font-size:15px;font-weight:600;background:#e7efff;color:#355cc2;border-radius:12px}
+#app tr:nth-child(3n+2) .personCell .initial{background:#ddf6f0;color:#146e6b}
+#app tr:nth-child(3n) .personCell .initial{background:#efebff;color:#6353a5}
+#main .roster .personCell button{color:#1b3356}
+#main .roster .pubCount{color:#29599e}
+#main .roster tbody tr:hover td{background:#f3f8ff}
+#main .roster .docKind{color:#305b9b;background:#eef4ff;padding:3px 9px;border-radius:5px}
+#main .roster .docPhase{border:0;margin-left:4px}
+#app #main .registry .stats{display:grid;gap:14px;background:none;box-shadow:none;border:none;border-radius:0;overflow:visible}
+#app #main .registry .stats button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:15px 18px;background:linear-gradient(120deg,white,#e4eeff);border-radius:13px;border:1px solid #dae5f6;color:#385478}
+#app #main .registry .stats button:nth-child(2){background:linear-gradient(120deg,white,#dff6f3)}
+#app #main .registry .stats button:nth-child(3){background:linear-gradient(120deg,white,#eae8ff)}
+#app #main .registry .stats button:nth-child(4){background:linear-gradient(120deg,white,#fff0dc)}
+#app #main .registry .stats b{margin:0;font-size:28px}
+#main .registry .stats button>svg{display:none}
+#main .metricArt{display:block;position:absolute;right:6%;width:min(34%,78px)}
+#main .registry .stats button:hover .metricArt,#main .quickLinks button:hover img{transform:translateY(-3px) rotate(-4deg)}
+#main .registry nav button.selected{color:#2256bf;border-bottom-color:#265cce}
+#main .fileDesk .formats{background:#f6f9ff;border-radius:12px;padding:16px 10px;border:1px solid #e5ebf5}
+#main .fileDesk .formats button[aria-pressed=true]{background:#e2ecff;color:#194cbb}
+#main .fileDesk [data-format] svg{box-sizing:content-box;padding:4px;border-radius:6px;background:#e8f2ff;color:#2660cc;flex-shrink:0}
+#main .fileDesk [data-format=PDF] svg{background:#ffeeec;color:#c54a46}
+#main .fileDesk [data-format=DCM] svg{background:#eaeaff;color:#574fb8}
+#main .fileDesk [data-format=PNG] svg,#main .fileDesk [data-format=JPG] svg{background:#dff6f1;color:#057366}
+
+/* Clinical reading */
+#app #main .patientPage>.patientBand{background:linear-gradient(105deg,#163862,#214b81)}
+#app #main .patientPage>.patientTabs{background:linear-gradient(105deg,#214b81,#175970)}
+#main .patientPage>.patientTabs button{display:flex;align-items:center;gap:6px;--icon-accent:currentColor}
+#main .patientPage>.patientTabs button.on{background:white;color:#2454ac}
+#main .patientPage>.patientTabs button svg{display:block;width:17px}
+#app #main .patientPage>.patientBand .primary{background:#ffffff14;box-shadow:none}
+#app #main .course.split .reportMast{background:linear-gradient(110deg,#f4f8ff,#e5f1ff)}
+#app #main .reportMast .mastPattern{color:#5185d4}
+#app #main .course.split .rail button.chosen{background:#e6f0ff;color:#1949a5;box-shadow:inset 3px 0 #396de0}
+#main .rail b img.timelineArt{display:block;flex:none;width:21px;height:21px}
+#main .rail b img.timelineArt+svg{display:none}
+#main .labGrid.labLegend{background:#edf3fc;color:#3c5777}
+#main .labRecord:not(.flagged):hover{background:#f4f8ff}
+#main .studyDesk .study.chosen{background:#f3f8ff}
+#app #main .studyDesk .studyAct button.primary{background:#e8f0ff;color:#214fb4;box-shadow:none}
+#main .studyDesk .thumbnail small{display:flex;align-items:center;flex-direction:column;gap:8px}
+#main .studyDesk .thumbnail small svg{width:30px;height:30px;color:#778ba6}
+
+/* Research */
+#app #main .research article h2{color:#193659;display:flex;align-items:center;gap:9px}
+#main .research article:not(.askPanel) h2:before{content:"";width:4px;align-self:stretch;min-height:16px;max-height:20px;background:#4a79df;border-radius:5px;flex:none}
+#main .research .grid article{padding:21px 23px}
+#app #main .research .grid .tint{background:linear-gradient(#f0f6ff,white 145px);border-color:#dce6f6}
+#app #main .research .grid .projectCover{background:white url(/studio/N03.webp) right top / 100% auto no-repeat;padding-top:clamp(105px,9vw,148px)}
+#app #main .projectCover>small:first-child{font-weight:600;color:#493992}
+#app #main .research .grid .askPanel{background:linear-gradient(150deg,#e8f3ff,#f3f0ff 60%,white);padding-top:22px}
+#main .ai .askPanel textarea{min-height:150px;border:1px solid #cedefa;border-radius:12px;line-height:1.8;padding:14px}
+#main .ai .library h3{border-radius:10px;background:linear-gradient(105deg,#eff5ff,#e6f2ff);min-height:60px;color:#27477a}
+#main .ai .library h3 img{width:64px;height:64px;right:20px}
+#main .ai .library>div:nth-of-type(2) h3{background:linear-gradient(105deg,#edf9f7,#dff6f0);color:#196969}
+#main .ai .library>div:nth-of-type(3) h3{background:linear-gradient(105deg,#f5f2ff,#ece8ff);color:#564c8b}
+#main .ai .library button.prompt{padding:12px 16px;color:#293f5b}
+#main .ai .library button.prompt:hover{background:#f4f8ff}
+#main .busyArt{display:inline-block;vertical-align:middle;width:24px;height:24px;margin-right:6px}
+@media(prefers-reduced-motion:no-preference){
+ .quickLinks img,.metricArt,.loginRow img,.navSymbol{transition:transform .22s ease}
+ .modnav button:hover .navSymbol,.loginRow:hover img{transform:scale(1.08)}
+ .constellation .G03{animation:orbitFloat 6s ease-in-out infinite}
+ .constellation .G08{animation:orbitFloat 7s ease-in-out infinite -3s}
+ @keyframes orbitFloat{50%{translate:0 -8px}}
+}
+@media(prefers-reduced-motion:reduce){.busyArt,.startup img{display:none!important}}
+@media(max-width:1200px){
+ #main .patientPage>.patientTabs button svg{display:none}
+ #app .modnav nav button{padding-inline:10px;gap:9px}
+ #main .quickLinks button img{width:50px;height:50px}
+ #main .research .grid article{padding:16px}
+}
+@media(max-height:800px){
+ #app .loginRow{padding-block:6px;margin-block:7px}
+ #app .loginRow .roleArt{width:40px;height:40px}
+ #main .quickLinks button{padding-block:6px}
+ #main .quickLinks button img{width:48px;height:48px}
+}
+}
+
+.workFilters,.auditChart,.sampleTabs{display:none}
+@media(min-width:1021px){
+#main .workFilters,#main .auditChart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0 22px}
+#main .workFilters button,#main .auditChart button{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;border:1px solid #e0e8f4;border-radius:12px;background:#f7faff;color:#365076;text-align:left}
+#main .workFilters img{width:46px;height:46px}
+#main .workFilters b,#main .auditChart b{font-size:21px;margin-left:auto}
+#main :is(.workFilters,.auditChart) button:hover{border-color:#91b5fd}
+#main :is(.workFilters,.auditChart) button[aria-pressed=true]{color:#234abb;background:#edf3ff;border-color:#84a6fd;box-shadow:inset 0 0 0 1px #84a6fd}
+#main .auditChart i{width:100%;display:block;height:6px;border-radius:4px;background:#e2eaf6;overflow:hidden}
+#main .auditChart em{display:block;height:100%;background:#4276de;border-radius:4px}
+#main .auditChart button:nth-child(2) em{background:#159c95}
+#main .auditChart button:nth-child(3) em{background:#796bdf}
+#main .auditChart button:nth-child(4) em{background:#d78a40}
+#main .auditGroup{color:#395b99;background:#eef4ff;border-radius:6px;width:fit-content;padding:3px 10px}
+#main .record b{font-weight:500}
+#main .results .splitScale{height:10px;border-radius:6px;margin:13px 0 9px}
+#main .results .metric{font-size:28px;color:#18386a}
+#main .sampleTabs{display:flex;gap:5px;flex-wrap:wrap}
+#main .sampleTabs button{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid transparent;color:#415372;background:transparent;font-size:13px}
+#main .sampleTabs button:before{content:"";background:#298879;border-radius:3px;height:10px;width:10px}
+#main .sampleTabs button[data-key="1"]:before{background:#5f80af}
+#main .sampleTabs button[data-key="2"]:before{background:#c38849}
+#main .sampleTabs button[data-key="3"]:before,#main .splitScale .remainder{background:#ced7e4}
+#main .sampleTabs button:hover,#main .sampleTabs button[aria-pressed=true]{color:#1d4bc0;border-color:#abc5f5;background:#edf3ff}
+#main .studyDesk .studyTools .pageArt{width:46px;height:46px}
+#main .studyDesk .studyTools .chosen{color:#204cba;background:#e9f0ff}
+#main .studyDesk .thumbnail.reportOnly{background:linear-gradient(155deg,#f5f9ff,#e7effe)}
+#main .studyDesk .thumbnail.reportOnly[data-kind="病理"]{background:linear-gradient(155deg,#f8f4ff,#eee9fc)}
+#main .studyDesk .thumbnail.reportOnly small svg{color:#64649d}
+#app #main .research .grid .projectCover{padding-top:22px;background-position:center top;background-size:100% auto}
+#main .projectCover>small:first-child{display:block;min-height:clamp(90px,8.8vw,144px)}
+#app #main .registry .stats button:hover{border-color:#8cb2f7}
+}
+

@@ -1,0 +1,41 @@
+.research{font-size:14px}.research h1{margin:5px 0 0}.research h2{font-size:17px;margin:0 0 12px}.research h3{font-size:15px;margin:12px 0}.research p{line-height:1.65;overflow-wrap:anywhere}
+.research .row{flex-wrap:wrap;gap:10px}.research .hero{margin-bottom:22px}.research .grid{display:grid;grid-template-columns:minmax(320px,38%) minmax(0,1fr);gap:22px;align-items:start}
+.research article{border:1px solid var(--line);border-radius:12px;padding:21px;margin-bottom:16px;min-width:0}
+.research fieldset{border:0;margin:0;padding:0;min-width:0}
+.research .tint{background:#f0f7f5;border-color:#e0efec}.research .metric{color:var(--tea);font-size:27px}
+.research .info,.research .warning{padding:12px 16px;background:var(--wash);color:#126358;border-radius:6px}
+.research .warning{background:#fff5e6;color:#895715}.research button{color:var(--tea);border:1px solid #d2e2df;padding:9px 11px}.research button.primary{color:white;border:none;padding:10px 15px}
+.research label{display:block;color:var(--muted);margin:12px 0 6px}.research select,.research input:not([type=checkbox]),.research textarea{width:100%;background:white;color:var(--ink);padding:9px;border-radius:6px;border:1px solid #cfdddb}
+.research input[type=checkbox]{accent-color:var(--tea)}.research textarea{min-height:80px;font:inherit;resize:vertical}.research .hero select,.research .line select{width:auto;max-width:320px}
+.research .pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}.research .pair>*{min-width:0}.research .line{border-top:1px solid var(--line);padding:13px 0;overflow-wrap:anywhere}
+.research summary{cursor:pointer;padding:5px 0}.research .tag{display:inline-block;background:#e4f3ee;color:#146959;border-radius:6px;padding:4px 8px}
+.research .off{color:#846139;background:#fff4e5}.research .buttons{margin:16px 0 0}.research code{font-size:13px;overflow-wrap:anywhere}.research small{font-size:13px}.research .muted{color:var(--muted)}
+@media(max-width:900px){.research .grid{grid-template-columns:1fr}.research article{padding:14px}.research .hero select,.research .line select{max-width:100%}header .wrap{flex-wrap:wrap;gap:6px}header .active{line-height:40px}}
+
+.researchWorkspace{background:white;border:1px solid #dfe8f5;box-shadow:var(--shadow);border-radius:15px;overflow:clip}
+.workTabs,.projectSections{display:flex;align-items:center;gap:24px;padding:0 24px;border-bottom:1px solid #e4ecf6}
+#app #main .workTabs button{font-size:16px;background:none;padding:17px 2px;color:#617490;border:0;border-radius:0;border-bottom:3px solid transparent}
+#app #main .workTabs button[aria-pressed=true]{border-color:#3267ee;color:#2456cb;font-weight:600}
+.workTabs b{background:#eaf1fe;color:#3560bd;font-size:13px;padding:2px 8px;border-radius:9px}
+.projectSections{gap:6px;padding-block:14px;flex-wrap:wrap;background:linear-gradient(100deg,#f1f6ff,#f6fbff)}
+.projectSections h2{margin:0 auto 0 0;overflow-wrap:anywhere;flex:1;min-width:180px;font-size:18px}
+#app #main .projectSections button{border:0;background:transparent;color:#526988;padding:8px 15px}
+#app #main .projectSections button[aria-pressed=true]{background:#eaf2ff;color:#225ad6;font-weight:600}
+#app #main .research .researchWorkspace article{background:transparent;margin:0;border:0;box-shadow:none;border-radius:0;padding:22px 24px}
+#app #main .researchWorkspace .workDetail{gap:0;grid-template-columns:minmax(395px,39%) minmax(0,1fr);align-items:stretch}
+#app #main .workDetail>article:first-child{border-right:1px solid #e4ebf6;background:linear-gradient(#f9fbff,white)}
+#app #main .workDetail .versionBar{border-bottom:1px solid #e4ebf6}
+.workDetail .versionBar details{margin:10px 0;color:#50678c}
+.workDetail .versionBar .primary{margin-top:6px}
+.workDetail .resultArea,.workDetail .pair>*{min-width:0}
+#main .workDetail .results .line{padding:11px 12px}
+.workDetail .results .line:hover,.workDetail .results .line[open]{background:#f5f9ff}
+.workList{padding:20px 24px}
+#main .workList input{max-width:340px;margin-bottom:20px}
+#app #main .workList .workRow{display:grid;grid-template-columns:minmax(0,1fr) 11% 14% 22% 90px;align-items:center;gap:8px;width:100%;text-align:left;border:0;border-radius:0;background:#f3f7fd;color:#516687;padding:14px 16px}
+#app #main .workList button.workRow{background:white;border-bottom:1px solid #edf2fa;padding-block:20px;color:#234066}
+#app #main .workList button.workRow:hover{background:#f4f9ff}
+.workRow strong{overflow-wrap:anywhere}.workRow b{color:#255bd2;text-align:right}
+.workEmpty{text-align:center;color:#7589a3;padding:52px 0}
+.workEmpty img{width:90px;display:block;margin:0 auto 15px}
+

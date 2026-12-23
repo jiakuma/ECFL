@@ -1,0 +1,180 @@
+/* ECFL interface finish. Viewer canvases and clinical pixels keep their own palette. */
+#app{--ink:#1d343d;--tea:#086b62;--muted:#546c75;--line:#dce5e8;--wash:#eaf5f2;--shadow:0 2px 5px #203d4706,0 6px 22px #203d4703;font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+#app .desk{background:#f2f5f7}
+#app button.primary:not(:disabled){box-shadow:inset 0 1px 0 #ffffff22,0 1px 2px #173b3830}
+#app :is(input:not([type=checkbox],[type=range]),textarea,select):focus-visible{outline:2px solid #279184;outline-offset:1px}
+#app :is(.listBody,.patientPage,.research article,.registry .scroll,.registry .stats){border-radius:10px;box-shadow:var(--shadow)}
+#app .desk :is(th,.line.head,.record.legend){background:#f3f7f8;color:#475f69;font-weight:500;font-size:13px}
+#app .desk :is(dialog,.reader){border-radius:12px;box-shadow:0 24px 90px #0a212835}
+#app .desk :is(td,th,.line,summary,.field){border-bottom-color:#e6edef}
+#app .desk .row small{font-variant-numeric:tabular-nums}
+#app .accessArt{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 40% 42%,#1e5757,#103e43 65%,#0b3036)}
+.accessArt .plate{width:min(110%,65vh);margin:15px 0;filter:drop-shadow(0 15px 25px #031e2445)}
+.accessArt .wordmark svg{color:#91dfc9}
+#app .account h1{letter-spacing:.05em;font-size:32px}
+.accessNote{display:flex;align-items:center;gap:12px;margin:15px 0 34px}
+#app .loginRow{padding:15px 8px}
+#app .loginRow .seal,.identity i{font-style:normal;display:grid;place-items:center;width:35px;height:35px;border-radius:50%;color:#145e59;background:#e3f2ef;font-weight:500}
+#app .loginRow:nth-of-type(3) .seal{background:#f6ede0;color:#855b2f}
+#app .loginRow:nth-of-type(4) .seal{background:#ebf0f5;color:#465e73}
+#app .loginRow:nth-of-type(5) .seal{background:#edecf6;color:#585888}
+#app .loginRow svg:last-child{transition:transform .18s}
+#app .loginRow:hover svg:last-child{transform:translateX(3px);color:var(--tea)}
+#app .isolated{border:1px solid var(--line);padding:16px;border-radius:8px;background:#f8fbfb}
+#app .isolated:hover{background:#eaf5f2}
+#app .modnav{background:linear-gradient(170deg,#123f44,#11343d 73%,#103740);color:#e1f1ef}
+.modnav .wordmark{min-height:71px;border-bottom:1px solid #98c9c51a;margin-bottom:5px}
+.navGroup{font-size:12px;color:#98b7ba;padding-top:23px}
+#app .modnav button{font-size:15px;gap:15px;padding:12px 14px}
+#app .modnav button[aria-current]{background:#22655f;box-shadow:inset 3px 0 #90e7cd}
+#app .modnav .fold{font-size:13px;margin-top:0}
+.navArt{flex:none;width:100%;color:#81cebf;opacity:.18;margin-top:auto;pointer-events:none}
+.topbar{gap:17px}.identity{display:flex;align-items:center;gap:9px;font-weight:500}.identity i{width:31px;height:31px;font-size:13px}
+#app .findMod{background:#f6f8f9;border:1px solid var(--line);gap:9px;padding:5px 7px 5px 11px}
+#app .findMod:hover{border-color:#8ebbb6}
+.findMod kbd{border:1px solid #dae3e5;background:white}
+#app .org select{background-color:transparent}
+@media(min-width:1201px){.desk{--rail:192px;--bar:64px}#main{padding:28px 32px 50px}}
+@media(min-width:1021px){#app .compact .modnav button{padding:12px 13px}.compact .navArt{visibility:hidden}}
+@media(max-height:760px){.navArt{height:20px;visibility:hidden}.navGroup{padding-top:12px}#app .modnav button{padding-block:9px}}
+
+/* Registration and documents */
+.personCell,.pubCount,#app .line .file,.course .rail b,.course .tools button,.ai :is(h2,h3){display:flex;align-items:center;gap:9px}
+.personCell{gap:14px}.personCell i{display:grid;place-items:center;color:#40756e;border-radius:50%;background:#eaf3f1;width:36px;height:36px;flex:none}
+#main .roster td button{color:#173c43;font-size:15px}
+#main .roster tbody tr:hover td button{color:var(--tea)}
+#main .roster td.code,.patientCode{color:#4b6470;font:14px Consolas,monospace}
+.pubCount svg,.chev svg{color:#749199;width:16px}
+#main .roster .docPhase{display:inline-block;border-left:1px solid #cad9dc;padding-left:10px;margin-left:10px;line-height:1.1}
+#main .roster .pager button{padding-block:4px}
+#app .line .file{color:#25414b}
+#app .line .file svg{color:#42807e;flex:none}
+#app .line .file:hover{color:var(--tea)}
+.fileState{font-size:13px;color:#835621;display:inline-flex;align-items:center;gap:7px}
+.fileState:before{content:"";background:currentColor;width:6px;height:6px;border-radius:50%}
+.fileState[data-state=已发布]{color:#146957}
+.fileState:is([data-state=已撤回],[data-state=已退回],[data-state=解析失败]){color:#a74434}
+.fileState[data-state=待关联]{color:#4a687b}
+#main .patientTabs .on{background:transparent}
+#main .patientTabs button{padding-inline:13px}
+#main .patientPage>.row:first-child button:first-child{color:var(--tea);border-right:1px solid var(--line);border-radius:0;padding-left:2px}
+#main .course .tools button svg,#main .course .rail b svg{width:16px;height:16px;flex:none}
+#main .course .rail b{margin-top:3px}
+#main .course .rail h4{font-weight:600;font-size:13px;letter-spacing:.025em}
+#main .course .rail button{border-left:1px solid #d3e1e0;margin-left:1px;width:calc(100% - 1px);border-radius:0 6px 6px 0}
+#main .course .rail .chosen b{font-weight:600}
+#main .course article .summary{border-left:3px solid #359587;border-radius:0 7px 7px 0;background:#eef7f4;color:#1e453f;font-size:15px;line-height:1.9}
+#main .course article .summary strong{color:var(--tea);font-size:14px;margin-bottom:5px}
+#main .course article .field{border-radius:0;padding-block:12px}
+#main .study .thumbnail.reportOnly{background:#edf3f5;border:1px solid #dbe6e8}
+#main .thumbnail.reportOnly small{display:grid;place-items:center;gap:5px;color:#506c78}
+#main .reportOnly svg{width:30px;height:30px;color:#638791}
+#main .study .primary{background:white;border:1px solid #b6d3ce;color:var(--tea);box-shadow:none}
+#main .study .primary:hover{background:var(--wash)}
+#main .registry .stats button{justify-content:flex-start;gap:10px}
+#main .registry .stats b{margin-left:auto;font-size:25px}
+#main .registry .stats svg{color:#49817b}
+#main .registry .stats button:last-child svg{color:#956528}
+#main .registry .stats button:last-child{border-right:0}
+
+#main .course .rail button:not(.chosen):hover{background:#f4f7f8;color:var(--ink)}
+#main .course .rail h4{display:flex;align-items:center;gap:10px}
+#main .course .rail h4:after{content:"";height:1px;flex:1;background:#e2eaeb}
+#main .course .filters button{grid-column:1/-1;color:var(--tea);font-size:13px;padding-block:5px}
+#main .course article .sub button.on{background:#e5f3ee;color:#126657}
+#main .course article .meta{margin:12px 0 18px}
+#main .course .plot{border-radius:8px;background:#f8fbfb;margin:16px 0 20px;border:1px solid #e3eded}
+#main .course .chart .measure span:last-child{color:var(--tea);text-align:right}
+#main .course .chart .measure strong{color:#124c49}
+#main button.line .warn{display:flex;align-items:center;gap:6px}
+#main button.line .warn svg{flex:none;width:16px}
+#main .reviewState{width:fit-content;background:#eff4f7;color:#495f70;border-radius:4px;padding:4px 8px;white-space:nowrap}
+#main button.line span:first-child small{display:block;margin-top:3px}
+#main button.line span:first-child{font-weight:600}
+#main button.line span:first-child small{font-weight:400;font-family:Consolas,monospace}
+#main .line .file span{min-width:0;overflow-wrap:anywhere}
+#main .study:hover{background:#f8fbfb}
+#main .study.chosen{background:var(--wash)}
+/* Research */
+#main .research .tint{border-top:1px solid var(--line);padding-top:20px}
+#main .research article h2{margin-bottom:16px;font-size:17px}
+#main .research .tag{padding:3px 8px;font-size:13px;border-radius:4px}
+#main .research .line .tag:not(.off){color:#1d6158}
+#main .research details.line summary{list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#main .research details.line summary:before{content:"";border:solid #718790;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);width:6px;height:6px;margin-right:4px}
+#main .research details.line[open] summary:before{transform:rotate(45deg)}
+#main .research code{font:14px Consolas,monospace}
+.splitScale{display:flex;overflow:hidden;margin:16px 0;border-radius:4px;height:7px}
+.splitScale i,.sampleKey:before{background:#298879}
+.splitScale .remainder{background:#e5ebee}
+#main .research .sampleKey{background:transparent;color:#45606a;padding-inline:2px}
+.sampleKey:before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.splitScale [data-key="1"],.sampleKey[data-key="1"]:before{background:#5f80af}
+.splitScale [data-key="2"],.sampleKey[data-key="2"]:before{background:#c38849}
+#main .ai .library h3{font-size:14px;margin:18px 0 0;background:#f2f6f7;color:#416068;padding:9px 12px;border-radius:5px}
+#main .ai .library h3 svg{width:17px}
+#main .ai .library button.prompt{padding:13px 12px;color:#26434c}
+#main .ai .library button.prompt span{float:right;color:var(--tea)}
+#main .ai .library button.prompt:hover{color:var(--tea)}
+#main .ai textarea{padding:13px;font-size:15px}
+@media(max-width:1199px){
+ .personCell i{display:none}#main .registry .stats svg{display:none}
+}
+@media(max-width:1020px){
+ #app .modnav{background:white;color:#375151}
+ #app .modnav button{padding:12px 8px;font-size:14px}
+ #app .modnav button[aria-current]{background:#fff;box-shadow:inset 0 -3px var(--tea)}
+ #app .modnav button:hover{background:var(--wash)}
+ .navArt{display:none}
+}
+@media(max-width:900px){
+ .access{padding:0 0 25px}.accessArt{display:flex;position:relative;height:148px;justify-content:center;padding:0 max(5vw,calc(50% - 210px))}
+ .accessArt .plate{position:absolute;right:-35px;top:-68px;width:293px;opacity:.93}
+ .account .wordmark{display:none}
+ .account{padding-top:28px}#app .account h1{font-size:25px}
+ .accessNote{margin:10px 0 22px}
+}
+@media(max-width:760px){
+ .topbar{gap:7px}.identity i{display:none}
+ #app .loginRow{padding:13px 4px}.loginRow .seal{flex:none}
+ #app .isolated{padding:13px 9px}
+ #app .patientTabs button{padding-inline:7px}
+ #main .course .tools{gap:2px}#main .course .tools button{gap:4px;padding-inline:7px}
+ #main .course .tools button svg{display:none}
+ #main .roster .docPhase{display:block;margin:5px 0 0;padding:0;border:0}
+ #main .roster td.code{font-size:12px}
+ #main .registry .stats b{font-size:20px}
+ #main .research .tint{padding-top:14px}
+ #main .line .file svg{width:15px}
+ .fileState{gap:4px;font-size:12px}
+ #main .patientPage{padding:13px}
+ #main .patientPage>.row:first-child{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:1px}
+ #main .patientPage>.row:first-child button:first-child{grid-row:span 2;white-space:nowrap;padding-right:9px}
+ #main .patientPage>.row:first-child .grow{display:none}
+ #main .patientPage>.row:first-child button.primary{grid-row:1/3;grid-column:3;padding:7px 9px;font-size:13px;background:white;color:var(--tea);border:1px solid #bfd8d4;box-shadow:none}
+ #main .patientPage>.row:first-child h1{font-size:18px}
+ #main .patientCode{grid-column:2;font-size:12px}
+ #main .course .rail{max-height:156px;margin-top:5px}
+ #main .course .rail h4{margin-top:6px}
+ #main .course .workspace{margin-top:14px;gap:16px}
+ #main .course .filters>*{padding:8px}
+ #main .course article h2{font-size:18px}
+ #main .course .count{margin-top:2px}
+ #main .course .rail button{padding:7px 12px}
+ #main .course article .meta{margin:8px 0 10px}
+ #main .course article .summary{margin:6px 0;padding:12px}
+ #main .course .tools small{font-size:12px}
+ #main .patientTabs button{padding:10px 6px}
+}
+
+#app .modnav{--icon-accent:#75daca}
+#app .modnav button[aria-current]{--icon-accent:#ffcf93}
+#app .modnav nav button svg{width:21px;height:21px;color:#d5e8e6}
+#main .ai .library h3{position:relative;min-height:54px;padding:8px 122px 8px 15px;background:linear-gradient(105deg,#edf7f5,#e1f2ef);color:#13494d;overflow:hidden;font-weight:600}
+#main .ai .library>div:nth-of-type(2) h3{background:linear-gradient(105deg,#f7f5ef,#f7efdf)}
+#main .ai .library>div:nth-of-type(3) h3{background:linear-gradient(105deg,#f1f6fa,#e2eef7)}
+#main .ai .library h3 img{position:absolute;width:108px;height:54px;right:12px;top:50%;transform:translateY(-50%)}
+@media(max-width:560px){
+ #main .ai .library h3{min-height:44px;padding-right:88px}
+ #main .ai .library h3 img{width:84px;height:42px;right:3px}
+}

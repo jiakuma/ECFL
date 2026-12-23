@@ -1,0 +1,1 @@
+{"id":"governance","label":"复核","version":2,"panel":"patient.detail.v1","uses":["patient.identity.v1","materials.source.v1","materials.candidates.v1","materials.index.v1","materials.hold.v1","materials.release.v1"],"provides":["governance.status.v1","governance.events.v1","governance.read.v1","governance.trace.v1"],"permissions":["review","publish","withdraw"],"tasks":["parse"]}

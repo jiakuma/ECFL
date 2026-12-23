@@ -1,0 +1,1 @@
+{"id":"projects","version":1,"label":"科研项目","uses":["governance.events.v1","patient.roster.v1"]}

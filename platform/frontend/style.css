@@ -1,0 +1,19 @@
+*{box-sizing:border-box}
+:root{--ink:#202e30;--tea:#126e61;--muted:#607575;--line:#e1e9e7;--wash:#edf6f3;color:var(--ink);font:15px Arial,"Microsoft YaHei",sans-serif}
+body{margin:0}button,input,select{font:inherit;color:inherit}
+button,select{background:white;cursor:pointer}button{border:0;padding:9px 12px;border-radius:6px}
+button:hover:not(:disabled){color:var(--tea);background:var(--wash)}
+button.primary,button.primary:hover:not(:disabled){background:var(--tea);color:white;padding:11px 19px}
+button:disabled{opacity:.45;cursor:default}
+input,select{border:1px solid #cad8d5;padding:10px 12px;border-radius:6px;max-width:100%;min-width:0}
+:focus-visible{outline:2px solid var(--tea);outline-offset:2px}
+.grow{flex:1}.wrap{max-width:1260px;margin:auto;padding:0 44px}
+header{border-bottom:1px solid var(--line)}
+header .wrap,.brand,.row,.loginRow{display:flex;align-items:center;gap:16px}
+.brand{gap:8px;font:bold 23px Arial;letter-spacing:1px;color:var(--tea);margin-right:34px}.brand svg{width:31px}
+header .wrap{min-height:68px}header select{border:0}header .active{line-height:64px;padding:0 9px;border-bottom:3px solid;color:var(--tea);border-radius:0;font-weight:bold}
+main.wrap{padding-top:40px;padding-bottom:48px}
+small{font-size:14px;color:var(--muted)}h1{font-size:25px;margin:0}
+.login{max-width:400px;margin:12vh auto}.login h1{margin:17px 0 38px;font-size:32px}.loginRow{width:100%;justify-content:space-between;padding:22px 6px;border-top:1px solid var(--line);border-radius:0}
+[role=alert]{color:#a43832}
+@media(max-width:700px){.wrap{padding:0 16px}header .wrap{gap:5px;flex-wrap:wrap}.brand{margin:0;font-size:18px}.brand svg{width:22px}header small{display:none}header select,header button{padding:5px}header .active{line-height:52px}main.wrap{padding-top:22px}.row{gap:9px;flex-wrap:wrap}}

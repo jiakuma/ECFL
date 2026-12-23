@@ -1,0 +1,1 @@
+{"id":"course","version":1,"label":"全病程","tab":true,"uses":["governance.events.v1","governance.read.v1","governance.trace.v1"],"permissions":["read-published","feedback"]}

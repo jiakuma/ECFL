@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120">
+<defs>
+<linearGradient id="sea" x2=".7" y2="1"><stop stop-color="#48c8b1"/><stop offset="1" stop-color="#087069"/></linearGradient>
+<linearGradient id="paper" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d0e9e7"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffdb96"/><stop offset="1" stop-color="#e58242"/></linearGradient>
+<pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#22756f" opacity=".36"/></pattern>
+</defs>
+<ellipse cx="120" cy="99" rx="90" ry="9" fill="#175f65" opacity=".12"/>
+<path d="M10 84V28H85V84ZM166 91V36H231V91Z" fill="url(#dots)"/>
+<g stroke="#13505b" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<g transform="rotate(-12 100 60)"><rect x="51" y="19" width="85" height="81" rx="7" fill="url(#sea)"/><rect x="61" y="13" width="84" height="80" rx="6" fill="url(#paper)"/><rect x="82" y="9" width="39" height="13" rx="5" fill="url(#gold)"/><path d="M77 36h45M77 48h30M77 60h18M77 72h23" stroke="#558d90" stroke-width="5"/></g>
+<g transform="rotate(-8 158 64)"><rect x="154" y="53" width="15" height="66" rx="7" fill="#144f59" transform="rotate(-44 161 60)"/>
+<circle cx="150" cy="54" r="36" fill="url(#sea)"/><circle cx="150" cy="54" r="28" fill="#fafffb"/><path d="m136 54 10 10 19-21" stroke="#118778" fill="none" stroke-width="8"/></g>
+<path fill="url(#gold)" d="m199 15 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z"/></g></svg>
