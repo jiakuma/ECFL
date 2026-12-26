@@ -13,7 +13,10 @@ function showPanel(n:number){
 }
 const tabs=inject<{id:string,label:string,view:Component}[]>('patient.tabs.v1',[])
 const tab=ref(tabs[0]?.id||'base'),focusEvent=ref('')
-function switchTab(id:string,event=''){if(id!==tab.value&&!canLeave())return;tab.value=id;focusEvent.value=event}
+function switchTab(id:string,event=''){
+ if(id!==tab.value&&!canLeave())return
+ tab.value=id;focusEvent.value=event
+}
 type Patient={id:number;code:string;name:string;sex:string;born:string|null;diagnosis:string;version:number;updated:string;course?:{count:number;date:string;kind:string;stage:string}}
 const props=defineProps<{session:Session}>()
 const call=(path='',method='GET',body?:unknown)=>api('patients'+path,method,body,props.session.actor+':'+props.session.org)
@@ -106,9 +109,9 @@ async function save(){
 <div class="empty" v-if="loading||!rows.length">{{loading?'加载中…':q||sex?'未找到符合条件的患者，请调整筛选条件。':'本机构暂无患者记录'}}</div>
 <div class="row pager" v-if="!loading"><small>共 {{total}} 位患者</small><span class="grow"/><button aria-label="上一页" :disabled="page<=1" @click="page--;load()">‹</button>{{page}} / {{Math.max(1,Math.ceil(total/10))}}<button aria-label="下一页" :disabled="page*10>=total" @click="page++;load()">›</button></div>
 </template></div></section>
-<section v-else class="patientPage" :class="{dossier:tab==='base',reading:tab==='course'}">
+<section v-else class="patientPage" :class="{dossier:tab==='base'}">
 <div class="row patientBand"><button @click="back">‹　患者</button><h1>{{selected.name}}</h1><small class="patientCode">{{selected.code}}</small><span class="grow"/><button v-if="session.write" class="primary" @click="edit">编辑资料</button></div>
-<nav v-if="tabs.length" class="row patientTabs"><button v-for="t in tabs" :class="{on:tab===t.id}" @click="switchTab(t.id)"><Icon :name="t.id==='course'?'layers':'scan'"/>{{t.label}}</button><button :class="{on:tab==='base'}" @click="switchTab('base')"><Icon name="file"/>基本资料</button><span class="grow"/><small>{{selected.sex}}　{{age(selected.born)}}</small></nav>
+<nav v-if="tabs.length" class="row patientTabs"><button v-for="t in tabs" :class="{on:tab===t.id}" @click="switchTab(t.id)"><Icon :name="t.id==='course'?'materials':'scan'"/>{{t.label}}</button><button :class="{on:tab==='base'}" @click="switchTab('base')"><Icon name="file"/>基本资料</button><span class="grow"/><small>{{selected.sex}}　{{age(selected.born)}}</small></nav>
 <template v-if="tab==='base'">
 <div class="facts"><h2>基本信息</h2>
 <dl><dt>院内编号</dt><dd>{{selected.code}}</dd><dt>性别</dt><dd>{{selected.sex}}</dd><dt>出生日期</dt><dd>{{selected.born||'—'}}</dd><dt>年龄</dt><dd>{{age(selected.born)}}</dd><dt>主要诊断</dt><dd>{{selected.diagnosis||'—'}}</dd></dl></div>

@@ -1,24 +1,50 @@
 <script setup lang="ts">
+import {ArchiveWorkspace,type ArchiveFile} from '../../frontend/dashboard'
 import Icon from '../../frontend/Symbol.vue'
-import {nextTick,ref,computed,watch,onActivated,onDeactivated,onBeforeUnmount} from 'vue'
-import {protect,canLeave} from '../../frontend/leave'
+import {ref,computed,watch,onActivated,onDeactivated,onBeforeUnmount} from 'vue'
 import {api,type Session} from '../../frontend/api'
 type Field={key:string;value:string;unit:string;source:string;raw?:string;original_unit?:string;code?:string;dictionary?:string;abnormal?:string;lower?:string;upper?:string}
 type Doc={id:number;version:number;title:string;filename:string;stage:string;kind:string;stamp:string;when:string;day:string;signed:string;available:string;images:number;event:string;encounter:string;dept:string;accession:string;fields:Field[]}
-const props=defineProps<{session:Session;patient:{id:number};tabs:string[]}>()
+const props=defineProps<{session:Session;patient:{id:number;name:string;code:string};tabs:string[]}>()
 const emit=defineEmits<{navigate:[string,string]}>()
 const ctx=props.session.actor+':'+props.session.org,base='course/'+props.patient.id
-const rows=ref<Doc[]>([]),stage=ref(''),kind=ref(''),picked=ref(0),search=ref(''),mode=ref('报告'),error=ref(''),loading=ref(true)
-const stages=computed(()=>[...new Set(rows.value.map(r=>r.stage))])
-const filtered=computed(()=>rows.value.filter(r=>(!stage.value||stage.value===r.stage)&&(!kind.value||kind.value===r.kind)&&[r.title,r.kind,r.accession,r.stamp,r.dept,...r.fields.map(f=>f.key+' '+f.value)].join(' ').toLowerCase().includes(search.value.trim().toLowerCase())))
-const item=computed(()=>filtered.value.find(r=>r.id===picked.value)||filtered.value[0])
-const selected=ref(0),reason=ref(''),identity=ref(false),sending=ref(false),notice=ref('')
+const rows=ref<Doc[]>([]),picked=ref(0),mode=ref('报告'),error=ref(''),loading=ref(true)
+const cabinetStages=['早筛','诊断','治疗','随访']
+const categories=['门诊','检验','内镜','CT','病理','住院','其他文书']
+function category(r:Doc){
+ if(['门诊','检验','内镜','CT','病理'].includes(r.kind))return r.kind
+ if(r.kind==='诊断'&&r.title.includes('门诊'))return '门诊'
+ if(r.kind==='补充报告'&&r.title.includes('病理'))return '病理'
+ if(['入院','出院','手术','住院'].includes(r.kind))return '住院'
+ return '其他文书'
+}
+type Study={kind:string;stamp:string;event:string;reports:{id:number;version:number}[];series:{name:string;frames:{id:number;version:number}[]}[]}
+const media=ref<ArchiveFile[]>([])
+const files=computed<ArchiveFile[]>(()=>rows.value.map<ArchiveFile>(r=>({
+ id:r.id,version:r.version,stage:r.stage||'未分期',category:category(r),title:r.title,stamp:r.stamp
+})).concat(media.value))
+const documents=computed(()=>new Map(rows.value.map(r=>[r.id,r])))
+async function originalFile(file:ArchiveFile,page:number,signal:AbortSignal,thumb=false){
+ const frame=file.frames?.[page]
+ if(file.frames&&!frame)throw Error('影像页不存在')
+ const url=frame?'imaging/'+props.patient.id+'/'+frame.id+'/'+frame.version+(thumb?'?thumb=true':''):base+'/'+file.id+'/'+file.version+'?original=true'
+ const response=await fetch('/api/v1/'+url,{headers:{'X-Context':ctx},cache:'no-store',signal})
+ if(response.status===401)window.dispatchEvent(new Event('expired'))
+ if(!response.ok){refresh();throw Error('原件不可用，请重新核对发布状态')}
+ return response.blob()
+}
+function selectArchive(file:ArchiveFile){
+ if(file.frames){emit('navigate','imaging',file.summary||'');return}
+ picked.value=Number(file.id)
+ reset()
+ notice.value=''
+}
+const item=computed(()=>documents.value.get(picked.value))
+const selected=ref(0),notice=ref('')
 const history=ref<{version:number;action:string;created:string;actor:string;values:string[]}[]>([])
 const original=ref(''),mime=ref(''),plain=ref(''),pending=ref(false)
 let seq=0,turn=0,timer=0,active=false
-const abnormalOnly=ref(false),folded=ref(false)
-const draft=computed(()=>!!reason.value.trim()||identity.value||sending.value)
-protect(()=>draft.value?'报告纠错尚未提交':'')
+const abnormalOnly=ref(false)
 const flagged=(f:Field)=>f.value===f.raw&&!!f.abnormal&&!['正常','N','-','—'].includes(f.abnormal.trim())
 const fields=computed(()=>item.value?.fields.map((f,i)=>({f,i}))||[])
 const alerts=computed(()=>fields.value.filter(({f})=>flagged(f)))
@@ -27,7 +53,7 @@ const body=computed(()=>fields.value.filter(x=>!metaKeys.includes(x.f.key)&&x.i!
 const analytes=computed(()=>body.value.filter(x=>x.f.code&&x.f.dictionary))
 const prose=computed(()=>body.value.filter(x=>!x.f.code||!x.f.dictionary))
 function reference(f:Field){
- if(f.value!==f.raw)return '核对原值'
+ if(f.value!==f.raw)return '见原件'
  if(f.lower&&f.upper)return f.lower+' – '+f.upper
  return f.upper?'上限 '+f.upper:f.lower?'下限 '+f.lower:'—'
 }
@@ -50,15 +76,14 @@ const traces=computed(()=>{
 })
 function showTrend(f:Field){
  metric.value=f.code+'|'+f.unit
- trend.value=true
+ detail('指标趋势')
 }
-const position=computed(()=>filtered.value.findIndex(r=>r.id===item.value?.id))
 function clear(discard=true){
   ++turn
   if(original.value)URL.revokeObjectURL(original.value)
-  original.value='';history.value=[];plain.value='';if(discard){reason.value='';identity.value=false;abnormalOnly.value=false}pending.value=false
+  original.value='';history.value=[];plain.value='';if(discard)abnormalOnly.value=false;pending.value=false
 }
-function reset(){clear();mode.value='报告';selected.value=0}
+function reset(){clear();notice.value='';mode.value='报告';selected.value=0}
 watch(()=>[item.value?.id,item.value?.version].join('/'),reset)
 async function load(silent=false){
   const n=++seq
@@ -67,26 +92,37 @@ async function load(silent=false){
     const data:Doc[]=await api(base,'GET',undefined,ctx)
     if(n!==seq)return
     if(!silent||data.map(x=>x.id+'-'+x.version).join()!==rows.value.map(x=>x.id+'-'+x.version).join())rows.value=data
+    if(props.tabs.includes('imaging')&&data.some(r=>r.images)){
+      const studies=await api('imaging/'+props.patient.id,'GET',undefined,ctx).catch(()=>[]) as Study[]
+      if(n!==seq)return
+      media.value=studies.flatMap(study=>{
+        const report=data.find(r=>study.reports.some(d=>d.id===r.id&&d.version===r.version))
+        if(!report)return []
+        return study.series.filter(s=>s.frames.length).map((s,i)=>({
+          id:'image-'+s.frames[0].id,version:report.version,stage:report.stage||'未分期',category:study.kind+'影像',
+          title:study.kind+'影像 · '+(s.name||'序列 '+(i+1))+'（'+s.frames.length+' 张）',stamp:report.stamp,
+          frames:s.frames,summary:study.event
+        }))
+      })
+    }else media.value=[]
     error.value=''
-  }catch(e:any){if(n===seq){rows.value=[];reset();error.value=e.message}}
+  }catch(e:any){if(n===seq){rows.value=[];media.value=[];reset();error.value=e.message}}
   finally{if(n===seq)loading.value=false}
 }
 function refresh(){if(active)load(true)}
 onActivated(()=>{active=true;load();window.addEventListener('focus',refresh);timer=window.setInterval(refresh,15000)})
 function close(){active=false;++seq;reset();window.clearInterval(timer);window.removeEventListener('focus',refresh)}
 onDeactivated(close);onBeforeUnmount(close)
-function choose(r:Doc){if(!canLeave())return;picked.value=r.id;reset();notice.value='';nextTick(()=>{const el=document.querySelector<HTMLElement>('.course .rail .chosen');if(el?.parentElement){const box=el.parentElement,dy=el.getBoundingClientRect().top-box.getBoundingClientRect().top;if(dy<0||dy+el.offsetHeight>box.clientHeight)box.scrollTop+=dy-40}})}
 async function detail(tab:string,i=selected.value){
   const r=item.value
   if(!r)return
-  if(i!==selected.value&&!canLeave())return
   clear(i!==selected.value);selected.value=i;mode.value=tab;notice.value=''
-  if(tab==='报告')return
+  if(tab==='报告'||tab==='指标趋势')return
   const token=turn,url=base+'/'+r.id+'/'+r.version
   pending.value=true
   try{
     if(tab==='原件'){
-      const res=await fetch('/api/v1/'+url+'?original=true',{headers:{'X-Context':ctx}})
+      const res=await fetch('/api/v1/'+url+'?original=true',{headers:{'X-Context':ctx},cache:'no-store'})
       if(!res.ok)throw Error('原件不可用，请重新核对发布状态')
       const blob=await res.blob()
       if(token!==turn)return
@@ -100,28 +136,12 @@ async function detail(tab:string,i=selected.value){
   }catch(e:any){if(token===turn){notice.value=e.message;refresh()}}
   finally{if(token===turn)pending.value=false}
 }
-function selectField(e:Event){
- const el=e.target as HTMLSelectElement,i=Number(el.value)
- el.value=String(selected.value)
- detail('证据与纠错',i)
-}
-async function submit(){
-  const r=item.value
-  if(!r||!reason.value.trim()||sending.value)return
-  if(!confirm(identity.value?'隔离本次检查的关联资料并提交复核？':'暂时撤回这份报告并提交复核？'))return
-  sending.value=true
-  try{
-    const data=await api('publications/'+props.patient.id+'/'+r.id+'/feedback','POST',{version:r.version,field:selected.value,identity:identity.value,reason:reason.value},ctx)
-    notice.value=data.affected+' 份资料已转入复核';reset();await load()
-  }catch(e:any){notice.value=e.message;refresh()}
-  finally{sending.value=false}
-}
 const metrics=computed(()=>{
   const m=new Map<string,string>()
   for(const r of rows.value)for(const f of r.fields)if(f.dictionary&&f.code)m.set(f.code+'|'+f.unit,f.key.split('::').pop()+' · '+f.code+'  '+f.unit)
   return m
 })
-const metric=ref('HGB|g/L'),trend=ref(false)
+const metric=ref('HGB|g/L')
 const series=computed(()=>{
   const key=metrics.value.has(metric.value)?metric.value:[...metrics.value.keys()][0]
   return rows.value.flatMap(r=>r.fields.filter(f=>f.dictionary&&f.code+'|'+f.unit===key).map(f=>({r,f}))).reverse()
@@ -132,55 +152,53 @@ const points=computed(()=>{
   const start=Date.parse(list[0]?.r.stamp||''),span=Date.parse(list.at(-1)?.r.stamp||'')-start
   return list.map((p,i)=>({...p,x:44+712*(span?(Date.parse(p.r.stamp)-start)/span:i/Math.max(1,list.length-1)),y:max===min?100:153-(Number(p.f.value)-min)/(max-min)*112}))
 })
-function jump(r:Doc){stage.value=kind.value=search.value='';trend.value=false;choose(r)}
 function dateText(s:string){return s?s.replace('T',' '):'日期未明'}
 function headline(r:Doc){return r.fields.findIndex(f=>['病理诊断','内镜诊断','诊断意见','影像诊断','出院诊断','补充意见'].includes(f.key))}
 </script>
 <template>
-<div class="course" :class="{split:!trend&&rows.length&&!loading}">
-<div v-if="draft||error||notice" class="courseBanner" role="region"><div v-if="draft" class="row courseBanner" role="status">纠错意见尚未提交 <button @click="trend=false;detail('证据与纠错')">继续填写</button><button :disabled="sending" @click="canLeave()&&reset()">放弃填写</button></div>
-<p role="alert" v-if="error">{{error}}</p><p role="status" v-if="notice">{{notice}}</p></div>
-<div class="courseNavigator">
-<div class="row tools"><button :class="{on:!trend}" @click="trend=false"><Icon name="layers"/>诊疗时间轴</button><button :class="{on:trend}" @click="trend=true" :disabled="draft" v-if="metrics.size"><Icon name="trend"/>指标趋势</button><span class="grow"/><button @click="load()">刷新</button></div>
-
-<aside v-if="!loading&&rows.length&&!(trend&&metrics.size)"><fieldset :disabled="draft" class="filters"><input type="search" v-model="search" placeholder="标题、正文、日期或检查号"><select aria-label="阶段" v-model="stage"><option value="">全部阶段</option><option v-for="v in stages">{{v}}</option></select><select aria-label="文书类型" v-model="kind"><option value="">全部类型</option><option v-for="v in [...new Set(rows.map(r=>r.kind))]">{{v}}</option></select><button v-if="stage||kind||search" @click="stage=kind=search=''">清除筛选</button></fieldset>
-<div class="row count"><small>{{position+1}} / {{filtered.length}} 份</small><span class="grow"/><button :disabled="position<=0" @click="choose(filtered[position-1])">上一篇</button><button :disabled="position<0||position===filtered.length-1" @click="choose(filtered[position+1])">下一篇</button></div>
-<button class="foldRail" :aria-label="folded?'展开时间轴':'收起时间轴'" :aria-expanded="!folded" @click="folded=!folded"><Icon name="layers"/>{{folded?'展开时间轴':'收起时间轴'}}<span class="grow"/>{{folded?'＋':'−'}}</button>
-<div class="rail" :class="{folded}"><p v-if="!filtered.length">没有匹配记录</p>
-<template v-for="(r,i) in filtered" :key="r.id">
-<h4 v-if="!i||r.stamp.slice(0,10)!==filtered[i-1].stamp.slice(0,10)">{{r.stamp.slice(0,10)||'日期未明'}}</h4>
-<button :class="{chosen:item?.id===r.id}" @click="choose(r)"><small>{{r.stamp.slice(11)||'—'}}　{{r.stage}}<span v-if="r.images">　影像 {{r.images}}</span></small><b><img class="timelineArt" alt="" :src="'/studio/'+(r.kind==='检验'?'B09':r.kind==='病理'?'B12':r.kind==='CT'?'B11':'B21')+'.svg'"><Icon :name="r.kind==='检验'?'lab':r.kind==='病理'?'slide':r.kind==='CT'?'scan':'file'"/>{{r.title}}</b></button>
-</template></div></aside>
+<div class="patient-files">
+<p role="alert" v-if="error">{{error}}</p>
+<p v-else-if="loading">正在加载患者档案…</p>
+<p v-else-if="!files.length">暂无已发布的诊疗记录</p>
+<ArchiveWorkspace v-else :original="originalFile" :files="files" :owner="patient.name+'　'+patient.code" :categories="categories" :stages="cabinetStages" @select="selectArchive" @release="reset">
+<template #preview="{file}">
+<template v-for="doc in [documents.get(Number(file.id))]" :key="file.id">
+<template v-if="item&&doc&&doc.id===item.id&&doc.version===file.version">
+<div class="file-actions">
+<button :class="{on:mode==='报告'}" @click="detail('报告')">报告</button>
+<button :class="{on:mode==='原件'}" @click="detail('原件')">原件</button>
+<button v-if="analytes.length" :class="{on:mode==='指标趋势'}" @click="detail('指标趋势')">指标趋势</button>
+<button v-if="doc.fields.length" :class="{on:mode==='资料来源'}" @click="detail('资料来源')">资料来源</button>
+<button v-if="doc.images&&tabs.includes('imaging')" @click="emit('navigate','imaging',doc.event)">打开影像</button>
 </div>
-<p class="empty" v-if="loading">正在加载病程…</p><p class="empty" v-else-if="!rows.length&&!error">暂无已发布的诊疗记录</p>
-<div v-else-if="trend&&metrics.size" class="chart">
+<p v-if="notice" role="alert">{{notice}}</p>
+<p v-if="pending">正在读取…</p>
+<template v-else-if="mode==='原件'">
+<iframe v-if="original&&mime==='application/pdf'" :src="original" title="报告原件"/>
+<img v-else-if="original&&['image/jpeg','image/png'].includes(mime)" :src="original" alt="报告原件">
+<pre v-else-if="plain">{{plain}}</pre>
+<a v-else-if="original" :href="original" :download="doc.filename">下载原件</a>
+</template>
+<div v-else-if="mode==='指标趋势'" class="chart">
 <select aria-label="趋势指标" :value="metrics.has(metric)?metric:[...metrics.keys()][0]" @change="metric=($event.target as HTMLSelectElement).value"><option v-for="[k,v] of metrics" :value="k">{{v}}</option></select>
 <div class="plot" v-if="points.length"><svg viewBox="0 0 800 204" role="img" aria-label="按检查时间排列的检验结果">
 <defs><linearGradient id="trendWash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#388d81" stop-opacity=".18"/><stop offset="1" stop-color="#388d81" stop-opacity=".02"/></linearGradient></defs>
 <polygon v-if="points.length>1" :points="[points[0].x+',166',...points.map(p=>p.x+','+p.y),points.at(-1)!.x+',166'].join(' ')" fill="url(#trendWash)"/>
 <path v-for="y in [42,98,154]" :d="'M25 '+y+'H775'" stroke="#dfe9e7" stroke-dasharray="4 4"/>
 <polyline :points="points.map(p=>p.x+','+p.y).join(' ')" stroke="var(--tea)" fill="none" stroke-width="2.5"/>
-<g v-for="(p,i) in points" @click="jump(p.r)" style="cursor:pointer"><circle :cx="p.x" :cy="p.y" r="5" fill="white" stroke-width="3" stroke="var(--tea)"/><text v-if="!i||p.x-points[i-1].x>45||Math.abs(p.y-points[i-1].y)>24" :x="p.x" :y="p.y-13" text-anchor="middle">{{p.f.value}}</text><title>{{dateText(p.r.stamp)}} · {{p.f.value}} {{p.f.unit}}</title></g>
+<g v-for="(p,i) in points" style="cursor:pointer"><circle :cx="p.x" :cy="p.y" r="5" fill="white" stroke-width="3" stroke="var(--tea)"/><text v-if="!i||p.x-points[i-1].x>45||Math.abs(p.y-points[i-1].y)>24" :x="p.x" :y="p.y-13" text-anchor="middle">{{p.f.value}}</text><title>{{dateText(p.r.stamp)}} · {{p.f.value}} {{p.f.unit}}</title></g>
 <text x="28" y="192">{{points[0].r.stamp.slice(0,10)}}</text><text v-if="points.length>1" x="770" y="192" text-anchor="end">{{points.at(-1)?.r.stamp.slice(0,10)}}</text>
 </svg></div><p v-else>无可绘制的定量结果</p>
-<button class="measure" v-for="{r,f} in [...series].reverse()" @click="jump(r)"><span>{{dateText(r.stamp)}}</span><strong>{{f.value}} {{f.unit}}</strong><small>参考 {{f.lower||'—'}} ～ {{f.upper||'—'}}</small><span>查看报告 ›</span></button>
+<div class="measure" v-for="{r,f} in [...series].reverse()" :key="r.id"><span>{{dateText(r.stamp)}}</span><strong>{{f.value}} {{f.unit}}</strong><small>参考 {{f.lower||'—'}} ～ {{f.upper||'—'}}</small></div>
 </div>
-<div v-else-if="rows.length" class="workspace">
-
-<article v-if="item" :key="item.id">
-<div class="reportMast">
-<svg class="mastPattern" aria-hidden="true" viewBox="0 0 220 135" fill="none"><path v-for="n in 20" :d="'M'+(5+n*7)+' 0 Q '+(8+n*6)+' '+(114-n*4)+' 222 '+(86+n*3)" stroke="currentColor" stroke-width="1.1"/></svg>
-<div class="row"><h2>{{item.title}}</h2><span class="grow"/><button class="primary" v-if="item.images&&tabs.includes('imaging')" @click="emit('navigate','imaging',item.event)">打开影像 ›</button></div>
-</div>
-<div class="row sub"><button v-for="t in ['报告','原件','证据与纠错']" :class="{on:mode===t}" @click="detail(t)">{{t}}</button></div>
-<p v-if="pending">加载中…</p>
 <template v-else-if="mode==='报告'">
-<button v-if="headline(item)>=0&&!abnormalOnly" class="summary" @click="detail('证据与纠错',headline(item))"><strong>{{item.fields[headline(item)].key}} ›</strong>{{item.fields[headline(item)].value}}</button>
+<p class="file-meta">{{[doc.kind,doc.dept,doc.accession,'V'+doc.version].filter(Boolean).join('　·　')}}</p>
+<button v-if="headline(item)>=0&&!abnormalOnly" class="summary" @click="detail('资料来源',headline(item))"><strong>{{item.fields[headline(item)].key}} ›</strong>{{item.fields[headline(item)].value}}</button>
 <div class="labTools" v-if="analytes.length"><strong>检验项目</strong><small>{{analytes.length}} 项</small><span class="grow"/><label v-if="alerts.length" class="alertFilter"><input type="checkbox" v-model="abnormalOnly"> 仅看原报告标记异常的结果（{{alerts.length}}）</label></div>
 <section v-if="analytes.length" class="labTable">
 <div class="labGrid labLegend"><span>项目</span><span>本次结果</span><span>参考范围</span><span>上次结果</span><span>近期趋势</span></div>
 <div class="labGrid labRecord" v-for="{f,i} in analytes.filter(x=>!abnormalOnly||flagged(x.f))" :key="i" :class="{flagged:flagged(f)}">
-<button class="field labRow" @click="detail('证据与纠错',i)">
+<button class="field labRow" @click="detail('资料来源',i)">
 <span>{{f.key.split('::').pop()}}<small>{{f.code}}</small></span>
 <span><strong>{{f.value||'—'}}</strong> <b v-if="flagged(f)">{{f.abnormal}}</b><small>{{f.unit}}</small></span>
 <span>{{reference(f)}}</span>
@@ -190,27 +208,42 @@ function headline(r:Doc){return r.fields.findIndex(f=>['病理诊断','内镜诊
 <svg v-if="traces.get(i)?.path" viewBox="0 0 72 26" fill="none" aria-hidden="true"><path d="M3 24h66" stroke="#d4e5e2" stroke-dasharray="2 3"/><path :d="traces.get(i)?.path" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="69" :cy="traces.get(i)?.end" r="2.7" fill="currentColor"/></svg><Icon v-else name="trend"/>
 </button></div>
 </section>
-<button class="field" v-for="{f,i} in prose.filter(x=>!abnormalOnly||flagged(x.f))" :key="i" @click="detail('证据与纠错',i)"><small>{{f.key.split('::').pop()}}</small><span>{{f.value}} {{f.unit}} <b v-if="flagged(f)">{{f.abnormal}}</b><small v-if="f.value===f.raw&&(f.lower||f.upper)" class="range">参考 {{reference(f)}} {{f.unit}}</small></span><span>›</span></button>
+<button class="field" v-for="{f,i} in prose.filter(x=>!abnormalOnly||flagged(x.f))" :key="i" @click="detail('资料来源',i)"><small>{{f.key.split('::').pop()}}</small><span>{{f.value}} {{f.unit}} <b v-if="flagged(f)">{{f.abnormal}}</b><small v-if="f.value===f.raw&&(f.lower||f.upper)" class="range">参考 {{reference(f)}} {{f.unit}}</small></span><span>›</span></button>
 </template>
-<template v-else-if="mode==='原件'"><a v-if="original&&mime==='application/pdf'" :href="original" target="_blank" rel="noopener noreferrer">单独打开 PDF ↗</a><iframe v-if="original&&mime==='application/pdf'" :src="original" title="报告原件"/><img v-else-if="original&&mime.startsWith('image/')" :src="original" alt="报告原件"><pre v-else-if="plain">{{plain}}</pre><a v-else-if="original" :href="original" :download="item.filename">下载原件</a></template>
 <div class="trace" v-else>
-<select aria-label="反馈字段" :value="selected" :disabled="sending" @change="selectField"><option v-for="(f,i) in item.fields" :value="i">{{f.key}}</option></select>
+<select aria-label="查看字段" :value="selected" @change="selected=Number(($event.target as HTMLSelectElement).value)" ><option v-for="(f,i) in item.fields" :value="i">{{f.key}}</option></select>
 <p>{{item.fields[selected]?.value}} {{item.fields[selected]?.unit}}</p>
 <small>原值　{{item.fields[selected]?.raw}} {{item.fields[selected]?.original_unit}}　·　{{item.fields[selected]?.source}}</small>
-<p><button @click="detail('原件')">核对原件 ↗</button> {{item.filename}}</p>
+<p><button @click="detail('原件')">查看原件</button> {{item.filename}}</p>
 <p>签发　{{dateText(item.signed||item.day)}}　首次可见　{{dateText(item.available)}}</p>
 <h3>版本记录</h3><p v-for="h in history">v{{h.version}}　{{h.action}}　{{h.values[selected]}}　<small>{{h.created}} UTC</small></p>
-<template v-if="session.write"><textarea v-model="reason" maxlength="400" placeholder="描述需要核对的问题"/><div class="row"><label><input type="checkbox" v-model="identity"> 疑似患者错绑</label><span class="grow"/><button :disabled="sending||!reason.trim()" class="primary" @click="submit">提交复核</button></div></template>
-</div></article></div></div>
+</div>
+</template>
+</template>
+</template>
+</ArchiveWorkspace>
+</div>
 </template>
 <style scoped>
-.foldRail{display:none}.plot{overflow:auto}.plot svg{min-width:560px}.chart circle:hover{fill:var(--tea)}
-@media(max-width:780px){
-.foldRail{display:flex;align-items:center;gap:8px;background:#f3f7f8;color:#395967;width:100%;margin-top:6px}
-.foldRail svg{width:16px}.rail.folded{display:none}
-}
-
-fieldset.filters{padding:0;border:0;margin:0;min-width:0}.filters>*{min-width:0}.count{margin-top:8px}.summary{width:100%;text-align:left}.summary strong,.range{display:block}.range{margin-top:4px}.alertFilter{display:block;padding:12px 8px;color:#964d23}.trace select{max-width:100%}.chart select{max-width:100%}
-.tools,.sub{gap:4px}.on,.chosen,.summary{background:var(--wash);color:var(--tea)}.on{font-weight:bold}.workspace{display:grid;grid-template-columns:318px minmax(0,1fr);gap:30px;margin-top:24px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filters input{grid-column:1/-1}.rail{max-height:62vh;overflow:auto;margin-top:12px;padding-right:10px;scrollbar-width:thin}.rail h4{margin:16px 0 5px;color:#486562;font-size:13px}.rail button{text-align:left;width:100%;border-left:2px solid var(--line);border-radius:0;padding:11px 16px;line-height:1.6}.rail button.chosen{border-color:var(--tea)}.rail b{display:block;font-weight:500}.rail small,.meta{font-size:13px;color:var(--muted)}article{padding:5px 0 0 28px;border-left:1px solid var(--line);overflow-wrap:anywhere}h2{font-size:21px;margin:0}.sub{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:8px}.summary{white-space:pre-line;line-height:1.85;padding:18px;margin:15px 0;border-radius:6px}.field,.measure{display:grid;grid-template-columns:28% 1fr 15px;text-align:left;gap:12px;width:100%;border-bottom:1px solid var(--line);padding:14px 9px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.field b{color:#a04821}.measure{grid-template-columns:2fr 2fr 2fr 1fr}.trace{line-height:1.65}.trace textarea{width:100%;font:inherit;min-height:82px;padding:12px;border:1px solid var(--line);margin:14px 0}.chart{padding:22px 0}.chart svg{display:block;margin:12px auto;max-height:315px;width:100%;font-size:14px;fill:var(--ink)}.empty{padding:60px;text-align:center;color:var(--muted)}iframe{width:100%;height:70vh;border:0}img{max-width:100%}pre{white-space:pre-wrap}
-@media(max-width:780px){.workspace{grid-template-columns:1fr;gap:22px}.rail{max-height:220px}article{border:0;padding:0}.measure{grid-template-columns:1fr 1fr}.field{grid-template-columns:32% 1fr 10px}}
+.patient-files{padding:6px 1.2%}
+.file-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.file-actions button{border:1px solid #d7e4f3;padding:7px 13px;border-radius:8px;color:#275aa0}
+.file-meta{color:#617792;font-size:14px}
+.file-actions .on,.summary{background:var(--wash);color:var(--tea)}
+.patient-files iframe{width:100%;height:54vh;border:0}
+img{max-width:100%}pre{white-space:pre-wrap}
+.field,.measure{display:grid;grid-template-columns:34% 1fr 16px;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 6px;border-bottom:1px solid #e5edf8;white-space:pre-line}
+.field:hover,.spark:hover{background:#edf5ff}
+.field b{color:#a04821}
+.summary{display:block;width:100%;text-align:left;white-space:pre-line;padding:16px;margin-bottom:12px}
+.labGrid{display:grid;grid-template-columns:1.45fr 1fr 1fr 1fr 70px;align-items:center;font-size:13px}
+.labGrid .labRow{grid-column:1/5;grid-template-columns:1.45fr 1fr 1fr 1fr}
+.labGrid small{display:block;font-size:12px}
+.spark svg{width:100%;max-height:25px}
+.labTools{display:flex;gap:12px;align-items:center;margin-bottom:8px;font-size:13px}
+.labLegend{background:#eef5fd;padding:8px 6px}
+.measure{grid-template-columns:1.5fr 1fr 1fr}
+.plot svg{width:100%;font-size:14px;fill:#1e456a}
+.plot{margin:18px 0}
+.trace select,.chart select{max-width:100%}
 </style>

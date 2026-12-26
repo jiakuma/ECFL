@@ -4,7 +4,45 @@ from fastapi import Depends,HTTPException,Response,Query
 from PIL import Image
 from pydicom import dcmread
 
+def decode(raw,width=400,level=40):
+    kind=raw['meta'].get('kind')
+    stream=io.BytesIO(raw['original'])
+    if raw['mime']=='application/dicom':
+        import numpy as np
+        ds=dcmread(stream)
+        if ds.Modality!='CT' or int(getattr(ds,'NumberOfFrames',1))!=1 or ds.Rows*ds.Columns>16777216 or ds.PhotometricInterpretation not in ('MONOCHROME1','MONOCHROME2'):
+            raise HTTPException(422,'暂不支持该影像格式')
+        if str(getattr(ds,'PatientID',''))!=raw['meta'].get('verified_dicom_id',raw['person']['code']):raise HTTPException(409,'影像患者编号待核实')
+        hu=ds.pixel_array.astype('float32')*float(getattr(ds,'RescaleSlope',1))+float(getattr(ds,'RescaleIntercept',0))
+        gray=np.clip((hu-level)/width+.5,0,1)*255
+        image=Image.fromarray((255-gray if ds.PhotometricInterpretation=='MONOCHROME1' else gray).astype('uint8'))
+    elif kind=='内镜关键帧' and raw['mime'].startswith('image/'):
+        image=Image.open(stream).convert('RGB')
+    else:raise HTTPException(404,'无关联图像')
+    return image
+
 def install(app,core):
+    # Cache only decoder verdicts for immutable content, never patient images.
+    from collections import OrderedDict
+    from threading import Lock
+    verdicts=OrderedDict()
+    lock=Lock()
+    def readable(c,s,pid,r):
+        key=(s['org'],pid,r['code'],r['id'],r['version'],r['digest'])
+        with lock:
+            if key in verdicts:return verdicts[key]
+        _,raw=provider('governance.read.v1')(c,s,pid,r['id'],r['version'])
+        try:
+            decode(raw).close()
+            ok=True
+        except Exception:
+            ok=False
+        with lock:
+            verdicts[key]=ok
+            if len(verdicts)>4096:verdicts.popitem(last=False)
+        return ok
+    core.providers['imaging.readable.v1']=readable
+
     def provider(name):
         if name not in core.providers:raise HTTPException(503,'影像需要患者、资料和复核模块')
         return core.providers[name]
@@ -54,20 +92,8 @@ def install(app,core):
         kind=raw['meta'].get('kind')
         if report and kind in ('CT','内镜','病理','补充报告') and raw['mime'] in ('application/pdf','image/png','image/jpeg','text/plain'):
             return Response(raw['original'],media_type=raw['mime'],headers={'X-Content-Type-Options':'nosniff'})
-        stream=io.BytesIO(raw['original'])
         try:
-            if raw['mime']=='application/dicom':
-                import numpy as np
-                ds=dcmread(stream)
-                if ds.Modality!='CT' or int(getattr(ds,'NumberOfFrames',1))!=1 or ds.Rows*ds.Columns>16777216 or ds.PhotometricInterpretation not in ('MONOCHROME1','MONOCHROME2'):
-                    raise HTTPException(422,'暂不支持该影像格式')
-                if str(getattr(ds,'PatientID',''))!=raw['person']['code']:raise HTTPException(409,'影像患者编号待核实')
-                hu=ds.pixel_array.astype('float32')*float(getattr(ds,'RescaleSlope',1))+float(getattr(ds,'RescaleIntercept',0))
-                gray=np.clip((hu-level)/width+.5,0,1)*255
-                image=Image.fromarray((255-gray if ds.PhotometricInterpretation=='MONOCHROME1' else gray).astype('uint8'))
-            elif kind=='内镜关键帧' and raw['mime'].startswith('image/'):
-                image=Image.open(stream).convert('RGB')
-            else:raise HTTPException(404,'无关联图像')
+            image=decode(raw,width,level)
             if thumb:image.thumbnail((200,150))
             elif zoom:
                 n=2**zoom

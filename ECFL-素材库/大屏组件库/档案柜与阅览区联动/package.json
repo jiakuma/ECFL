@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "@vue/compiler-sfc": "3.5.41",
+    "esbuild": "0.25.12",
+    "lucide": "0.562.0",
+    "pdfjs-dist": "5.4.624",
+    "vue": "3.5.41"
+  }
+}

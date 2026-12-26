@@ -43,6 +43,11 @@ function inspect(point: Pick) {
 | DonutChart | 互斥分类的 Item 数组，中心显示合计 |
 | FunnelChart | 同批次递进环节的 Item 数组，按顺序绘制 |
 | CoverageMatrix | Matrix。cells 为列索引、行索引、状态索引的三元组，均从 0 开始。levels 最多五种颜色 |
+| ModalityMatrix | columns 为列名数组，rows 每行提供 id、name、code 和 cells。单元格提供 label、detail、alert 和 hint，空 label 表示未记录。select 返回行 id 和列索引，点选姓名时索引为 -1 |
+| FileCabinet | 患者档案柜。传入 owner、stages、categories 和 files，按阶段与类型归档，空抽屉置灰 |
+| FileDrawer | 独立抽屉。传入 label 和 files，可选 owner、tone，支持拖动、按日期排序、分页、键盘翻阅 |
+| EvidenceTrail | steps 提供有序节点，label 为环节、value 为依据，missing 标出证据缺口 |
+| EventTimeline | entries 每条提供 id、date、title、subtitle 和 alert。active 指定选中的事件，select 返回事件 id。同日检查分别保留 |
 | PathSankey | Flow。只传入无环、有向、非负权重的路径。复诊回路请拆成不同阶段 |
 | AgePyramid | Pyramid。传入左右两组非负计数，组件处理左侧镜像 |
 | SiteMap | segments 按颈段、胸上、中、下段传入四个 Item。selected 为当前分段名称，select 返回 Item。示意图不用于定位诊断 |
@@ -56,4 +61,35 @@ function inspect(point: Pick) {
 在工程根目录安装依赖后运行 npm run dashboard 构建离线页，npm run test:dashboard 用本机 Edge 验证交互。预览文件可单独复制到离线电脑。源码包的演示页刷新按钮模拟加载，正式页面通过 refresh 事件绑定请求。
 
 接入业务数据时，统计范围、时间点、去重方式和权限由上层业务确定。下钻要按当前授权重新查询。不要向未授权浏览器传输明细或身份标识。
+
+
+## 档案查阅
+
+离线示例页的「档案查阅」提供整柜和独立抽屉两种交互。两个组件都使用 ArchiveFile 数组，id 必须在当前患者内唯一，stamp 使用本地 ISO 日期或日期时间。日期未记录时传空字符串，排在末尾。同一时点按 id 排序。每组最多八份，文件编号跨组连续。
+
+```vue
+<script setup lang="ts">
+import { FileCabinet, FileDrawer, type ArchiveFile } from './frontend/dashboard'
+const files: ArchiveFile[] = [
+  {id: 1, version: 2, title: '病理报告', stamp: '2026-03-09T09:10',
+   stage: '治疗', category: '病理', summary: '仿真报告'}
+]
+</script>
+<template>
+  <FileCabinet owner="仿真患者" :files="files" :stages="['早筛','诊断','治疗','随访']" :categories="['检验','CT','病理']"/>
+  <FileDrawer label="治疗 · 病理" :files="files" :tone="4"/>
+</template>
+```
+
+单抽屉由调用方传入同一组文件。整柜按 stage 和 category 精确分组，自动追加未在列表中预设的维度。select 事件返回所选文件，release 事件用于释放预览资源。默认显示 summary，业务方可以通过 #preview="{file}" 插槽提供报告视图。每次打开原件时，调用方按用户、机构、患者、文件及版本重新核验权限。撤回时移除对应条目，变更时更新 version，组件会关闭旧预览。
+
+## ArchiveWorkspace
+
+在患者档案柜中组合 FileCabinet、FileDrawer、ArchiveTray 和按需加载的阅览区。保留 FileCabinet 的独立用法。Vue 接入示例见 modules/course/View.vue。组件库的 HTML 演示单独使用仿真数据。
+
+- files、owner、stages、categories 为当前患者目录、患者标识、阶段与类型顺序。文件 id 在当前目录内唯一。影像系列可传 frames，每帧包含 id 和 version。
+- original(file, page, signal, thumb) 返回 Promise<Blob>。page 从零计数。请求方负责按当前患者、权限、发布版本读取数据并响应取消。支持 PDF、PNG、JPEG、WebP、纯文本及服务端转换后的影像帧。
+- select、release 和 preview 插槽用于原有详情。单击文件打开原件，点详情查看结构化内容或进入专业影像模块。通过阅览篮重排最多四栏。
+- 按会话和患者标识设置组件 key。离开患者或目录版本变化会清空临时阅览状态。阅读页在同源 iframe 中按需创建，持有有限的内存缓存。
+- 用 node tests/archive.mjs 和 node tests/reader.mjs 在带仿真数据的项目环境验证。可通过 BOARD_URL 指定本地服务地址。
 

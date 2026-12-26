@@ -18,6 +18,7 @@ def create():
     app = FastAPI(title='ECFL V2 · 本地演示',lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1','localhost','testserver'])
     core = Platform(os.getenv('ECFL_DB', ROOT/'.runtime/ecfl.sqlite'))
+    app.state.core=core
     dist=ROOT/'dist'
     installed = json.loads((dist/'modules.json').read_text('utf8'))
     for name in installed:

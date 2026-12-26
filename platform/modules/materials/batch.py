@@ -42,6 +42,9 @@ def validate(path,data):
     if ext=='.dcm':
         ds=dcmread(stream,stop_before_pixels=True)
         tags={k:str(ds[k].value) for k in ('StudyInstanceUID','SeriesInstanceUID','SOPInstanceUID','Modality','SeriesDescription','StudyDate','InstanceNumber','BurnedInAnnotation') if k in ds}
+        for k in ('ImagePositionPatient','ImageOrientationPatient','PixelSpacing'):
+            if k in ds:tags[k]=list(map(float,ds[k].value))
+        if 'SliceThickness' in ds:tags['SliceThickness']=float(ds.SliceThickness)
         tags['sensitive_tags']=[k for k in ('PatientName','PatientID','PatientBirthDate','AccessionNumber','ReferringPhysicianName') if k in ds and str(ds[k].value)]
         tags['pixel_clearance']='未核验，禁止外发'
         return tags
@@ -56,6 +59,26 @@ def begin(c,s,name):
 
 EVENT_COLUMNS={'event':'事件编号','encounter':'就诊编号','when':'发生时间','signed':'签发时间',
     'available':'首次可见时间','stage':'诊疗阶段','title':'单据名称','accession':'流水号','dept':'申请科室'}
+
+EVENT_COLUMNS.update(system='来源系统',issuer='签发方',number='来源编号',type='编号类型',
+                     object='来源对象号',frame='图片编号',target='病灶编号',location='病灶清单',
+                     parent='取材检查号',collection='取材号',sample='标本瓶号',sites='取材病灶',
+                     slide='切片号',label='病理结论')
+
+def origin(meta):
+    data={k:meta[k] for k in ('system','object','frame','target','parent','collection','sample','slide','label') if k in meta}
+    if meta.get('location'):
+        data['lesions']=dict(pair.split('=',1) for pair in meta['location'].split('|'))
+    if meta.get('sites'):data['targets']=meta['sites'].split('|')
+    return data
+
+def resolve_source(core,c,s,meta):
+    lookup=core.providers.get('registry.resolve.v1')
+    if not lookup or not all(meta.get(k) for k in ('system','issuer','number','type')):
+        raise HTTPException(409,'缺少来源映射信息')
+    pid=lookup(c,s['org'],dict(meta,when=meta.get('when','')))
+    if not pid:raise HTTPException(409,'来源编号或有效期待核对')
+    return core.providers['patient.identity.v1'](c,s,pid)['code']
 
 def event_meta(d):
     return {k:str(d[k]).strip() for k in EVENT_COLUMNS if d.get(k) and len(str(d[k]))<=180}
@@ -83,6 +106,17 @@ def process(core,s,key,data,meta=None,create=False):
                 lookup=core.providers.get('patient.resolve.v1')
                 if not lookup:raise HTTPException(409,'未启用患者模块')
                 pid=lookup(c,s,row['code'],row['name'],meta.get('sex','未知'),create)
+            if meta.get('system') and meta.get('object'):
+                meta['origin']=origin(meta)
+            if meta.get('number'):
+                if resolve_source(core,c,s,meta)!=row['code']:raise HTTPException(409,'来源编号已变化')
+                if tags:meta['verified_dicom_id']=meta['number']
+            if tags:
+                ds=dcmread(BytesIO(data),stop_before_pixels=True)
+                if pid and str(getattr(ds,'PatientID',''))!=meta.get('verified_dicom_id',row['code']):
+                    raise HTTPException(409,'DICOM 患者冲突')
+                if meta.get('origin') and meta.get('accession') and getattr(ds,'AccessionNumber','') and meta['accession']!=str(ds.AccessionNumber):
+                    raise HTTPException(409,'DICOM 检查号冲突')
             digest=sha256(data).hexdigest()
             old=c.execute('SELECT id,patient_id FROM materials WHERE org=? AND actor=? AND digest=?',
                           (s['org'],s['actor'],digest)).fetchone()
@@ -194,7 +228,14 @@ def attach(router,core):
                 issue=''
                 code=str(d.get('code',''))
                 name=str(d.get('name',''))
-                if not counts[path]:issue='索引缺文件'
+                if d.get('number'):
+                    try:
+                        mapped=resolve_source(core,c,s,event_meta(d))
+                        if code and code!=mapped:raise HTTPException(409,'院内编号与来源冲突')
+                        code=mapped
+                    except HTTPException as e:issue=e.detail
+                if issue:pass
+                elif not counts[path]:issue='索引缺文件'
                 elif counts[path]>1 or len(rows)>1:issue='路径重复'
                 elif PurePosixPath(path).suffix.lower() not in TYPES:issue='不支持此格式'
                 elif body.index and not rows:issue='文件未列入索引'

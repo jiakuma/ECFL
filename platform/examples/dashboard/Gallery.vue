@@ -1,13 +1,33 @@
 <script setup lang="ts">
 import {ref,computed,shallowRef,type Component} from 'vue'
-import {StatusTiles,RatioList,MetricCard,BoardTools,DashboardPanel,ActivityList,DetailDrawer,SiteMap,PeriodSwitch,RiskTable,
+import {FileDrawer,FileCabinet,EvidenceTrail,ModalityMatrix,EventTimeline,StatusTiles,RatioList,MetricCard,BoardTools,DashboardPanel,ActivityList,DetailDrawer,SiteMap,PeriodSwitch,RiskTable,
  TrendChart,StackedChart,AgePyramid,CoverageMatrix,DonutChart,RankChart,FunnelChart,PathSankey,SurvivalChart} from '../../frontend/dashboard'
 import type {Timeline,Survival,Item,Activity,Pick as ChartPick} from '../../frontend/dashboard'
 import folder from '../../public/studio/H01.webp?inline'
 import report from '../../public/studio/G03.webp?inline'
 import stack from '../../public/studio/K04.webp?inline'
 import search from '../../public/studio/H03.webp?inline'
-const sections=['全部组件','临床数据','专病科研','运行监测','基础交互']
+const choice=ref('2')
+const demoColumns=['内镜检查','CT 检查','病理报告']
+const demoRows=[
+ {id:1,name:'病例 01',code:'S-001',cells:[{label:'2 次',detail:'4 帧'},{label:'1 次',detail:'12 张切片'},{label:'1'}]},
+ {id:2,name:'病例 02',code:'S-002',cells:[{label:'1 次',detail:'仅报告',alert:true},{label:''},{label:'2'}]}
+]
+const demoEvents=[
+ {id:'2',title:'CT 检查',date:'2026-04-09',subtitle:'治疗 · 12 张切片',alert:false},
+ {id:'1',title:'内镜检查',date:'2026-03-02',subtitle:'诊断 · 待核对',alert:true}
+]
+const sections=['全部组件','临床数据','专病科研','运行监测','基础交互','档案查阅']
+const stages=['早筛','诊断','治疗','随访']
+const categories=['门诊','检验','内镜','CT','病理','住院']
+const exampleFiles=[[5,2,1,0,0,0],[3,3,2,2,2,0],[2,10,1,0,4,5],[4,3,2,1,1,0]].flatMap((row,r)=>row.flatMap((n,c)=>
+ Array.from({length:n},(_,i)=>({
+ id:[r,c,i].join('-'),stage:stages[r],category:categories[c],title:categories[c]+['记录','报告','检查','检查报告','报告','记录'][c]+' · '+(i+1),
+ stamp:'2026-0'+(r+1)+'-'+String(i*2+1).padStart(2,'0')+'T09:30',
+ summary:stages[r]+'阶段第 '+(i+1)+' 份'+categories[c]+'资料，仅供组件交互演示。'
+ }))))
+const separate=exampleFiles.filter(f=>f.stage==='治疗'&&f.category==='病理')
+
 const tab=ref(0),period=ref('近 7 天'),state=ref('正常'),selected=ref(''),busy=ref(false),updated=ref(''),focus=shallowRef<{title:string;rows:[string,string][]}|null>(null)
 const metrics=[
  {title:'入库患者',unit:'人',value:1286,change:6.1,icon:folder,history:[48,56,49,66,64,77,83]},
@@ -61,7 +81,7 @@ function toggle(i:number){tab.value=i;window.scrollTo(0,0)}
 </script>
 <template>
 <header class="mast"><b>ECFL</b><h1>数据大屏组件库</h1><span>独立示例数据 · 不接入业务库</span><small>Vue 3　 /　 ECharts 6</small></header>
-<div class="tabs"><button v-for="(t,i) in sections" :key="t" :aria-pressed="tab===i" @click="toggle(i)">{{t}}</button><span>19 个组件</span></div>
+<div class="tabs"><button v-for="(t,i) in sections" :key="t" :aria-pressed="tab===i" @click="toggle(i)">{{t}}</button><span>24 个组件</span></div>
 <main>
 <div v-if="[0,4].includes(tab)" class="heading"><h2>核心指标</h2><BoardTools :busy="busy" :updated="updated" @refresh="refresh" @error="show('全屏不可用',{'提示':'请检查浏览器权限'})"/></div>
 <div v-if="[0,4].includes(tab)" class="metrics"><MetricCard v-for="m in metrics" :key="m.title" v-bind="m" @select="show(m.title,{'示例值':m.value+m.unit,'较上期':m.change+'%','组件':'MetricCard'})"/></div>
@@ -76,6 +96,10 @@ function toggle(i:number){tab.value=i;window.scrollTo(0,0)}
 <component v-else :is="s.component" :label="s.title" :data="s.data" :height="s.id==='AgePyramid'?374:246"  @select="(p:ChartPick)=>pick(s,p)"/>
 <RiskTable v-if="s.id==='SurvivalChart'" :data="survival"/>
 </DashboardPanel>
+<template v-if="n===2">
+<DashboardPanel title="多模态覆盖矩阵" class="wide"><ModalityMatrix :columns="demoColumns" :rows="demoRows" @select="(id,i)=>show('资料明细',{'病例':id,'维度':demoColumns[i]||'全部'})"/></DashboardPanel>
+<DashboardPanel title="诊疗事件时间线"><EvidenceTrail :steps="[{label:'图像',value:'F05'},{label:'病灶',value:'B'},{label:'标本',value:'S02'},{label:'病理',value:'待核对',missing:true}]"/><EventTimeline :entries="demoEvents" :active="choice" @select="choice=$event"/></DashboardPanel>
+</template>
 </div></template></template>
 <template v-if="!tab||tab===4">
 <div class="heading"><h2>基础交互</h2><PeriodSwitch :model-value="state" :options="['正常','加载','空数据','失败']" @update:model-value="v=>state=v"/></div>
@@ -83,6 +107,12 @@ function toggle(i:number){tab.value=i;window.scrollTo(0,0)}
 
 <div class="db-state">内容已加载</div></DashboardPanel>
 <DashboardPanel title="组件索引" class="wide"><div class="guide" v-for="(note,id) in {MetricCard:'指标与迷你趋势',BoardTools:'刷新和全屏',PeriodSwitch:'分段切换',DashboardPanel:'内容及请求状态',DetailDrawer:'下钻详情',RiskTable:'风险集人数'}" :key="id">{{id}}<span>{{note}}</span></div></DashboardPanel></div>
+</template>
+<template v-if="!tab||tab===5">
+<div class="heading"><h2>患者档案柜</h2><nav class="archive-links"><a href="./文档阅览工作区/preview/index.html" target="_blank" rel="noopener">独立阅览工作区 ↗</a><a href="./档案柜与阅览区联动/preview/index.html" target="_blank" rel="noopener">档案柜与阅览区联动 ↗</a></nav></div>
+<FileCabinet :stages="stages" :categories="categories" :files="exampleFiles" owner="仿真患者 01"/>
+<div class="heading"><h2>独立文件抽屉</h2><small>FileDrawer</small></div>
+<FileDrawer label="治疗 · 病理" owner="仿真患者 01" :tone="4" :files="separate"/>
 </template>
 </main>
 <DetailDrawer :open="!!focus" :title="focus?.title||''" @close="focus=null"><div v-for="[k,v] in focus?.rows" :key="k" class="detail"><small>{{k}}</small><pre>{{v}}</pre></div></DetailDrawer>
@@ -99,4 +129,5 @@ main{padding-bottom:56px}.heading{margin:24px 0 14px;justify-content:space-betwe
 .guide{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #edf1f8;color:#486581;font-family:Consolas,"Microsoft YaHei",monospace}
 .detail{padding-top:18px}.detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;background:#f4f7fc;padding:12px;border-radius:8px}
 @media(max-width:1240px){.metrics,.cards{gap:10px}.db-panel{padding:14px}.db-metric>img{width:44px;height:44px}.db-metric{padding:14px}.db-metric strong{font-size:25px}.db-panel h3{font-size:15px}.code{font-size:11px}}
+.archive-links{display:flex;gap:12px}.archive-links a{color:#2366bd;background:#e8f2ff;padding:8px 14px;text-decoration:none;border-radius:8px;font-size:14px}
 </style>

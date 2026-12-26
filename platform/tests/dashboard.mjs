@@ -1,6 +1,8 @@
+import {mkdirSync} from 'node:fs'
 import {chromium} from 'playwright-core'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
+mkdirSync('.runtime',{recursive:true})
 const b=await chromium.launch({channel:'msedge'})
 try{
  const p=await b.newPage({viewport:{width:1440,height:930},reducedMotion:'reduce'})
@@ -25,10 +27,41 @@ try{
  await click('专病科研');await p.locator('.db-site button').nth(2).click()
  await p.getByText('217',{exact:true}).last().waitFor()
  await click('关闭')
+ await p.locator('.modalityMatrix .who').first().click()
+ await p.getByRole('dialog').getByText('资料明细',{exact:true}).waitFor()
+ await click('关闭')
+ const event=p.locator('.eventTimeline button').last()
+ await event.click()
+ assert.equal(await event.getAttribute('aria-pressed'),'true')
  await click('运行监测');await p.locator('.db-list button').first().click();await click('关闭')
  await click('基础交互');await p.locator('.db-status button').first().click();await p.getByText('StatusTiles',{exact:true}).last().waitFor();await click('关闭');await p.locator('.db-ratios button').first().click();await p.getByText('RatioList',{exact:true}).last().waitFor();await click('关闭');await click('失败');await click('重试');await p.getByText('内容已加载').waitFor()
  await click('空数据');await p.getByText('暂无数据').waitFor()
  await click('全部组件');await click('刷新');await p.locator('.db-panel [role=img] svg').first().waitFor()
+const open=async name=>{
+ await p.getByRole('button',{name}).first().click()
+ await p.locator('.cabinet-scene[open] .record').first().waitFor()
+}
+const reader=p.locator('.file-reader[open]')
+const close=async()=>{
+ await click('放回文件')
+ await reader.waitFor({state:'hidden'})
+ await p.locator('.cabinet-return').click()
+ await p.locator('.cabinet-scene[open]').waitFor({state:'hidden'})
+}
+ await click('档案查阅')
+ await open(/治疗 · 检验/)
+ await click('下一组')
+ assert.equal(await p.locator('.cabinet-scene .tag').count(),2)
+ await p.locator('.cabinet-scene .tag').first().click()
+ await reader.getByText('检验报告 · 9',{exact:true}).waitFor()
+ await click('上一份')
+ await reader.getByText('检验报告 · 8',{exact:true}).waitFor()
+ await close()
+ const standalone=p.locator('main > .files-view')
+ await standalone.locator('.file-list button').first().click()
+ await reader.getByText('病理报告 · 1',{exact:true}).waitFor()
+ await click('放回文件')
+ await click('全部组件')
  await click('全屏');await click('退出全屏')
  await p.setViewportSize({width:1190,height:714});await p.waitForTimeout(400)
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))

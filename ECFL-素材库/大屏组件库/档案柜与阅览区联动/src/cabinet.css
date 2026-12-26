@@ -1,0 +1,32 @@
+:host{position:fixed;inset:0;display:block;background:radial-gradient(ellipse at 50% 24%,#fff,#edf4fc 74%,#e5effc);color:#1c3859;font:14px "Segoe UI","Microsoft YaHei",sans-serif}
+:host([hidden]){display:none}
+*{box-sizing:border-box}
+button{border:0;cursor:pointer;font:inherit;color:inherit;background:transparent}
+button:focus-visible{outline:2px solid #256ce4}
+section{height:100vh;display:grid;grid-template-rows:58px minmax(0,1fr) 80px}
+.heading,.tray,.chip{display:flex;align-items:center;gap:12px}
+.heading{background:white;padding:0 26px;border-bottom:1px solid #dbe5f0;font-weight:600;font-size:16px}
+.heading img{width:32px}
+.heading b{font-size:21px;color:#1263bc}
+.heading strong{padding-left:18px;border-left:1px solid #d4e1f0}
+.space{flex:1}
+small{font-size:12px;color:#7488a3;font-weight:400}
+.cabinet-view{width:min(94vw,1360px)}
+.locker{grid-template-columns:78px repeat(var(--columns),minmax(92px,1fr));grid-template-rows:60px repeat(var(--rows),clamp(78px,calc((100vh - 318px)/4),145px))}
+.tray{height:70px;background:white;box-shadow:0 3px 20px #23437712;border-radius:16px;border:1px solid #dae6f3;padding:0 18px;position:relative;width:min(94vw,1360px);margin:auto;color:#1e3e68}
+.chip{padding:4px 7px;background:#f5f9ff;border:1px solid #dce8f6;border-radius:9px;gap:8px;font-size:13px}
+.chip img{width:30px;height:40px;object-fit:contain;background:white}
+.chip small{display:block;margin-top:2px}
+.chip button{font-size:18px;color:#6683a6}
+.chip button:hover{color:#125fdb}
+.read,.compare{font-weight:600;border-radius:8px;padding:10px 18px;background:#edf4ff;color:#1963ce}
+.read:hover{background:#dbeaff}
+.compare{background:#1766df;color:white}
+.compare:hover{background:#0d54bf}
+.compare:disabled{background:#e8eef6;color:#8a9eb9;cursor:default}
+.cabinet-scene>.tray{position:absolute;left:50%;bottom:10px;transform:translateX(-50%)}
+.cabinet-scene>.files-view{margin-top:-20px}
+.drawer-model{height:min(72vh,710px)}
+.file-index{max-height:70vh}
+.notice{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:#183553;color:white;padding:12px 19px;border-radius:10px}
+@media(max-width:1240px){.tray{gap:7px;padding:0 10px}.chip{gap:5px}.locker .head{font-size:15px}}

@@ -28,6 +28,8 @@ def attach(app,core,get):
             values={f['key']:f['value'] for f in fields}
             key=str(row['id'])
             event=f"{meta['batch']}/{meta['event']}" if meta.get('batch') and meta.get('event') else 'doc-'+key
+            if meta.get('origin') and meta.get('accession'):
+                event='order/'+meta['origin']['system']+'/'+meta['accession']
             out.append(dict(id=row['id'],version=row['version'],material=row['material'],fields=fields,
                 event=event,kind=values.get('报告类型') or meta.get('kind') or '资料',filename=src['filename'],
                 title=meta.get('title') or values.get('报告类型') or src['filename'],
@@ -37,7 +39,11 @@ def attach(app,core,get):
                 media=meta.get('kind') in ('CT 切片','内镜关键帧') or src['filename'].lower().endswith('.dcm'),
                 dicom=meta.get('dicom') or {},code=p['code']))
         for item in out:
-            if include_digest:item['digest']=index[item['material']]['digest']
+            if include_digest:
+                src=index[item['material']]
+                item['digest']=src['digest']
+                if not s.get('research_materials'):
+                    item['origin']=src['meta'].get('origin',{})
             if item['kind'] in text_kinds and not item['media']:
                 row=c.execute("SELECT parsed FROM reviews WHERE id=? AND org=? AND version=? AND state='已发布'",
                               (item['id'],s['org'],item['version'])).fetchone()

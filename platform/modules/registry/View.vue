@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import Icon from '../../frontend/Symbol.vue'
+import Catalog from './Catalog.vue'
+import TimelineDialog from './TimelineDialog.vue'
+import {ModalityMatrix} from '../../frontend/dashboard'
+import {type Point,domains,headers,coverageCell,unresolved,dateLabel} from './events'
+
 import {canLeave,protect} from '../../frontend/leave'
 import {computed,ref,watch,nextTick,onMounted,onBeforeUnmount} from 'vue'
 import {api,type Session} from '../../frontend/api'
@@ -7,8 +11,8 @@ const props=defineProps<{session:Session}>()
 const ctx=props.session.actor+':'+props.session.org
 type Rule={code:string;label:string;group:string;kind:string;key:string;unit:string;enabled:boolean;required:boolean;lab:string}
 type Cell={pid:number;code:string;rid:number;index:number;revision:number;value:string;unit:string;date:string;title:string;stage:string;source:string;raw:string;state:string;problem:boolean;closed:boolean;logs:{id:number;actor:string;note:string;created:string;closed:number}[]}
-type Person={id:number;code:string;name:string;sex:string;rows:Cell[]}
-type Data={spec:Rule[];version:number;history:{version:number;changed:string;reason:string;actor:string;created:string}[];people:Person[]}
+type Person={id:number;code:string;name:string;sex:string;events:Point[];rows:Cell[]}
+type Data={revision:string;spec:Rule[];version:number;history:{version:number;changed:string;reason:string;actor:string;created:string}[];people:Person[]}
 const data=ref<Data>(),busy=ref(false),error=ref(''),msg=ref(''),page=ref('患者总览'),group=ref(''),q=ref(''),pid=ref(0),state=ref(''),pageSize=ref(20),currentPage=ref(1)
 const rule=ref<Rule>(),cell=ref<Cell>(),modal=ref<HTMLDialogElement>(),note=ref(''),url=ref(''),issue=ref(''),action=ref('核对')
 const dict=computed(()=>Object.fromEntries((data.value?.spec||[]).map(r=>[r.code,r])))
@@ -55,7 +59,31 @@ const breakdown=computed(()=>{
 })
 const count=(p:Person,g:string)=>p.rows.filter(c=>dict.value[c.code].group===g).length
 const pages=['患者总览','字段明细','质量核对','字段字典','版本记录']
+const modes=['资源目录','关联分析','质量核对','字典与版本']
+const mode=ref(modes[0]),panel=ref('目录'),assetId=ref(0)
+function section(t:string){
+ mode.value=t;panel.value='目录'
+ go(t===modes[1]?pages[0]:t===modes[2]?pages[2]:t===modes[3]?pages[3]:pages[1])
+}
+function detail(a:any){openEvent(a.pid,-1,a.event);assetId.value=a.id}
+const overview=ref('全维覆盖'),quality=ref('字段核对')
+const focus=ref<{pid:number;domain:string;event:string}>()
+const selected=computed(()=>person(focus.value?.pid||0))
+const matrix=computed(()=>people.value.filter(p=>find(p.name+p.code)).map(p=>({
+ id:p.id,name:p.name+'　'+p.sex,code:p.code,cells:domains.map(d=>coverageCell(p.events,d))
+})))
+const checks=computed(()=>people.value.flatMap(p=>p.events.filter(e=>e.issues.length).map(e=>({p,e}))))
+const pendingLinks=computed(()=>checks.value.filter(x=>unresolved(x.e)).length)
+const links=computed(()=>checks.value.filter(({p,e})=>(!pid.value||p.id===pid.value)&&find(p.name+p.code+e.domain+e.issues.join(''))&&
+ (!state.value||(state.value==='待核对'?unresolved(e):!unresolved(e)))))
+const showLinks=computed(()=>page.value===pages[2]&&quality.value==='关联核对')
+function openEvent(id:number,column=-1,event=''){
+ assetId.value=0
+ focus.value={pid:id,domain:domains[column]||'',event}
+}
 function go(to:string,id=0,g=''){
+ quality.value='字段核对'
+ if(to===pages[0])overview.value='全维覆盖'
  field.value='';page.value=to;pid.value=id;group.value=g;q.value='';state.value=to==='质量核对'?'待核对':'';currentPage.value=1
 }
 let seq=0,preview=0,timer=0
@@ -69,8 +97,9 @@ async function load(version=0){
   if(token!==seq)return
   if(data.value?.version!==next.version||next.history[0].version!==data.value?.history[0].version)close()
   if(cell.value&&!next.people.some(p=>p.id===cell.value?.pid&&p.rows.some(c=>c.rid===cell.value?.rid&&c.revision===cell.value?.revision&&c.code===cell.value?.code)))close()
+  if(selected.value&&JSON.stringify(selected.value.events.map(e=>e.revision))!==JSON.stringify(next.people.find(p=>p.id===selected.value?.id)?.events.map(e=>e.revision)))focus.value=undefined
   data.value=next
- }catch(e:any){if(token===seq){close();data.value=undefined;error.value=e.message}}
+ }catch(e:any){if(token===seq){focus.value=undefined;close();data.value=undefined;error.value=e.message}}
  finally{if(token===seq)busy.value=false}
 }
 function refresh(){if(!busy.value&&!document.hidden)load(current.value?0:data.value?.version)}
@@ -114,27 +143,38 @@ async function save(){
 <p role="alert" v-if="error">{{error}}</p>
 <template v-if="data">
 <p class="warn" v-if="!current">历史字典只读 · 使用当前已发布资料重新计算，不回放已撤回的内容。</p>
-<div class="stats">
-<button @click="go(pages[0])"><img class="metricArt" src="/studio/H01.webp" alt=""><Icon name="patients"/>本院患者 <b>{{people.length}}</b></button>
-<button @click="go(pages[3])"><img class="metricArt" src="/studio/G03.webp" alt=""><Icon name="checkList"/>启用字段 <b>{{data.spec.filter(r=>r.enabled).length}}</b></button>
-<button @click="go(pages[1])"><img class="metricArt" src="/studio/K04.webp" alt=""><Icon name="layers"/>字段记录 <b>{{all.length}}</b></button>
-<button @click="go(pages[2])"><img class="metricArt" src="/studio/H03.webp" alt=""><Icon name="governance"/>待核对 <b class="warn">{{all.filter(pending).length}}</b></button>
+<nav><button v-for="t in modes" :class="{selected:t===mode}" @click="section(t)">{{t}}</button></nav>
+<div class="row sub" v-if="mode!==modes[0]||panel==='旧'">
+<button @click="panel='目录'" :class="{chosen:panel==='目录'}">{{mode===modes[0]?'返回目录':mode===modes[1]?'图像与病理':mode===modes[2]?'来源核对':'资源快照'}}</button>
+<button v-for="t in mode===modes[1]?[pages[0]]:mode===modes[2]?[pages[2]]:mode===modes[3]?pages.slice(3):[pages[1]]" @click="panel='旧';go(t)" :class="{chosen:panel==='旧'&&page===t}">{{t===pages[2]?'字段与事件':t}}</button>
 </div>
-<nav><button v-for="t in pages" :class="{selected:t===page}" @click="go(t)">{{t}}</button></nav>
+<Catalog v-if="panel==='目录'" :mode="mode" :data="data" :context="ctx" :write="writable" @refresh="load()" @fields="panel='旧';go(pages[1])" @open="detail"/>
+<template v-else>
 <p class="notice" v-if="msg" @click="msg=''">{{msg}}　×</p>
 <div class="row filters" v-if="page!==pages[4]">
-<button v-if="q||pid||group||field||state!==(page===pages[2]?'待核对':'')" @click="go(page)">清除筛选</button>
+<div v-if="page===pages[0]" class="registrySwitch"><button v-for="t in ['全维覆盖','字段分布']" @click="overview=t" :aria-pressed="overview===t">{{t}}</button></div>
+<div v-if="page===pages[2]" class="registrySwitch"><button v-for="t in ['字段核对','关联核对']" @click="go(pages[2]);quality=t" :aria-pressed="quality===t">{{t}} {{t==='字段核对'?all.filter(pending).length:pendingLinks}}</button></div>
+<button v-if="q||pid||group||field||state!==(page===pages[2]?'待核对':'')" @click="q=field=group='';pid=0;state=page===pages[2]?'待核对':''">清除筛选</button>
 <button v-if="field" @click="field=''">{{dict[field]?.label||field}} ×</button>
-<input type="search" v-model="q" :placeholder="page===pages[0]?'姓名或患者编号':page===pages[3]?'字段名或代码':'患者、字段、结果或来源'">
+<input type="search" v-model="q" :placeholder="showLinks?'患者、维度或关联问题':page===pages[0]?'姓名或患者编号':page===pages[3]?'字段名或代码':'患者、字段、结果或来源'">
 <select aria-label="患者" v-if="page===pages[1]||page===pages[2]" v-model="pid"><option :value="0">全部患者</option><option v-for="p in people" :value="p.id">{{p.name}} · {{p.code.slice(-4)}}</option></select>
-<select aria-label="字段分组" v-if="page!==pages[0]" v-model="group"><option value="">全部分组</option><option v-for="g in groups">{{g}}</option></select>
-<select aria-label="状态" v-if="page===pages[1]||page===pages[2]" v-model="state"><option value="">全部状态</option><option v-for="v in ['待核对','已核对',...(page===pages[2]?breakdown.map(pair=>pair[0]):new Set(all.map(c=>c.state)))]">{{v}}</option></select>
-<span class="grow"/><small v-if="page!==pages[0]">{{page===pages[3]?rules.length:filtered.length}} 条</small>
+<select aria-label="字段分组" v-if="page!==pages[0]&&!showLinks" v-model="group"><option value="">全部分组</option><option v-for="g in groups">{{g}}</option></select>
+<select aria-label="状态" v-if="page===pages[1]||page===pages[2]" v-model="state"><option value="">全部状态</option><option v-for="v in ['待核对','已核对',...(showLinks?[]:page===pages[2]?breakdown.map(pair=>pair[0]):new Set(all.map(c=>c.state)))]">{{v}}</option></select>
+<span class="grow"/><small v-if="page!==pages[0]">{{showLinks?links.length:page===pages[3]?rules.length:filtered.length}} 条</small>
 </div>
-<div v-if="page===pages[2]&&breakdown.length" class="row counts">
+<div v-if="page===pages[2]&&!showLinks&&breakdown.length" class="row counts">
 <small>待核对分布</small><button v-for="[name,n] in breakdown" :class="{notice:state===name}" @click="state=state===name?'待核对':name">{{name}}　{{n}}</button>
 </div>
-<div class="scroll overview" v-if="page===pages[0]">
+<ModalityMatrix v-if="page===pages[0]&&overview==='全维覆盖'" :columns="headers" :rows="matrix" @select="openEvent"/>
+<div v-else-if="showLinks" class="scroll links">
+<table><thead><tr><th>患者</th><th>检查事件</th><th>发生时间</th><th>关联问题</th><th>状态</th><th></th></tr></thead>
+<tbody><tr v-for="{p,e} in links" :key="e.id"><td>{{p.name}}<small>{{p.code}}</small></td>
+<td>{{e.domain}}<small>{{e.accession||e.event}}</small></td><td>{{dateLabel(e.at)}}</td>
+<td class="warn">{{e.issues.join(' · ')}}</td><td>{{unresolved(e)?'待核对':'已核对'}}</td>
+<td><button @click="openEvent(p.id,-1,e.id)">查看事件</button></td></tr></tbody></table>
+<p v-if="!links.length">{{state==='待核对'?'暂无待核对的关联问题':'没有匹配的记录'}}</p>
+</div>
+<div class="scroll overview" v-else-if="page===pages[0]">
 <table><thead><tr><th>患者</th><th v-for="g in groups">{{g}}</th><th>待核对</th></tr></thead>
 <tbody><tr v-for="p in people.filter(p=>find(p.code+p.name))"><td><button @click="go(pages[1],p.id)">{{p.name}}　{{p.sex}}</button><small>{{p.code}}</small></td>
 <td v-for="g in groups" :data-label="g"><button :disabled="!count(p,g)" @click="go(pages[1],p.id,g)">{{count(p,g)||'—'}}</button></td>
@@ -164,6 +204,9 @@ async function save(){
 </template>
 
 </template>
+</template>
+<TimelineDialog :asset-id="assetId" v-if="focus&&selected&&data" :person="selected" :context="ctx" :initial="focus.domain" :focus-id="focus.event"
+ :write="writable" :fields="selected.rows" :labels="dict" @close="focus=undefined" @refresh="refresh" @inspect="i=>inspect(selected?.rows[i])"/>
 <dialog ref="modal" @cancel.prevent="canLeave()&&close()" :class="{wide:url}"><div class="row"><h2>{{rule?'调整字段定义':'字段依据'}}</h2><span class="grow"/><button @click="canLeave()&&close()">关闭</button></div>
 <div class="split"><div>
 <template v-if="rule"><p>{{rule.group}} / {{rule.code}}　·　{{rule.kind}} / {{rule.key}}</p>
@@ -188,6 +231,12 @@ async function save(){
 </template>
 
 <style scoped>
+.sub{margin-top:15px}.sub button.chosen{background:#e1eeff;color:#1957c7;font-weight:600}
+.registrySwitch{display:flex;gap:3px;border-radius:10px;padding:4px;background:#e6edf9}
+.registrySwitch button{background:transparent;color:#506684;padding:7px 14px;border-radius:7px}
+.registrySwitch button[aria-pressed=true]{background:white;box-shadow:0 2px 6px #1c489617;color:#2259ce;font-weight:600}
+.links p{text-align:center;color:#68809f;padding:24px}.links .warn{white-space:normal}
+
 .counts{flex-wrap:wrap;margin-bottom:16px;gap:8px}.counts button{background:#f5f8f7;padding:7px 12px}.counts button.notice{background:#d8f1eb}.registry{font-size:14px}h1{margin-top:6px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}
 .stats button{padding:18px 22px;background:#f1f7f6;color:#466260;text-align:left;border-radius:10px}
 .stats b{display:block;font-size:29px;color:var(--tea);margin-top:9px;font-variant-numeric:tabular-nums}

@@ -19,7 +19,7 @@ USERS['yu']=('余研究员',dict(SITES),True)
 class Platform:
     def __init__(self, db):
         self.db = Path(db)
-        self.cookie='ecfl_demo'
+        self.cookie=os.getenv('ECFL_COOKIE','ecfl_demo')
         self.providers = {}
         self.startup = []
         self.db.parent.mkdir(parents=True, exist_ok=True)

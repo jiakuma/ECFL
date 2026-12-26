@@ -2,6 +2,7 @@ import json
 from fastapi import Depends,HTTPException,Response
 from pydantic import BaseModel,Field
 from .dictionary import initial,extract
+from .events import timepoints,fingerprint,date_value
 
 class Change(BaseModel):
     version:int
@@ -29,8 +30,22 @@ def schema(c):
                  rid INTEGER,revision INTEGER,code TEXT,position INTEGER,note TEXT,actor TEXT,closed INTEGER,
                  created TEXT DEFAULT CURRENT_TIMESTAMP)""")
 
+class LinkDecision(BaseModel):
+    pid:int
+    revision:str
+    previous:int
+    note:str=Field(min_length=1,max_length=240)
+    close:bool
+
+def links_schema(c):
+    c.execute("""CREATE TABLE registry_links(id INTEGER PRIMARY KEY,org TEXT,pid INTEGER,revision TEXT,
+               note TEXT,actor TEXT,closed INTEGER,created TEXT DEFAULT CURRENT_TIMESTAMP)""")
+    c.execute("CREATE INDEX registry_links_scope ON registry_links(org,pid,revision)")
+
 def install(app,core):
-    core.migrate('registry',[schema])
+    from . import identity,catalog
+    core.migrate('registry',[schema,links_schema,identity.schema])
+    core.providers['registry.resolve.v1']=identity.resolve
     def service(name):
         if name not in core.providers:raise HTTPException(503,'请安装患者、资料及治理模块')
         return core.providers[name]
@@ -44,7 +59,16 @@ def install(app,core):
         if not row:raise HTTPException(404,'字典版本不存在')
         return v,json.loads(row[0]),history
 
-    def project(c,s,v,spec,pid=None):
+    def build_events(c,s,pid,sources):
+        decoder=core.providers.get('imaging.readable.v1')
+        events=timepoints(s['org'],pid,sources,lambda r:bool(decoder and decoder(c,s,pid,r)))
+        logs={}
+        for a in c.execute("SELECT * FROM registry_links WHERE org=? AND pid=? ORDER BY id DESC",(s['org'],pid)):
+            logs.setdefault(a['revision'],[]).append(dict(a))
+        for e in events:e['logs']=logs.get(e['revision'],[])
+        return events
+
+    def project(c,s,v,spec,pid=None,full=False,cutoff=''):
         people=service('patient.roster.v1')(c,s)
         rules={}
         for d in spec:
@@ -57,7 +81,13 @@ def install(app,core):
         for person in people:
             if pid is not None and pid!=person['id']:continue
             rows=[]
-            for r in service('governance.events.v1')(c,s,person['id'],text_kinds=text):
+            sources=service('governance.events.v1')(c,s,person['id'],text_kinds=text|({'病理','补充报告','病历'} if full else set()),include_digest=full)
+            if cutoff:
+                sources=[r for r in sources if date_value(r['available']) and date_value(r['available'])<=date_value(cutoff)]
+            if full:
+                events=build_events(c,s,person['id'],sources)
+                person=dict(person,events=events,inventory=catalog.assets(sources,events))
+            for r in sources:
                 if r['media']:continue
                 for d in rules.get(r['kind'],[]):
                     for cell in extract(d,r):
@@ -74,14 +104,44 @@ def install(app,core):
     core.providers['registry.snapshot.v1']=snapshot
     core.providers['registry.spec.v1']=lambda c,s:dictionary(c,s['org'])[:2]
 
-    @app.get('/api/v1/registry')
-    def view(version:int=0,s=Depends(core.access)):
+    def full_snapshot(c,s,version=0,internal=False,cutoff=''):
+        v,spec,history=dictionary(c,s['org'],version)
+        people=list(project(c,s,v,spec,full=True,cutoff=cutoff))
+        cat,inventory=catalog.assemble(c,s,people,v,cutoff)
+        revision=fingerprint([s['org'],v,spec,people,cat['revision']])
+        return dict(version=v,spec=spec,history=history,people=people,org=s['org'],revision=revision,catalog=cat,**({'inventory':inventory} if internal else {}))
+
+    catalog.attach(app,core,full_snapshot)
+
+    core.providers['registry.snapshot.v2']=full_snapshot
+
+    @app.post('/api/v1/registry/links')
+    def review_link(body:LinkDecision,s=Depends(core.access)):
         with core.connect() as c:
             c.execute('BEGIN IMMEDIATE')
-            v,spec,history=dictionary(c,s['org'],version)
-            data=list(project(c,s,v,spec))
-            core.audit(c,s,'registry.view',v)
-            return dict(version=v,spec=spec,history=history,people=data)
+            if not body.note.strip():raise HTTPException(422,'请填写核对依据')
+            sources=service('governance.events.v1')(c,s,body.pid,include_digest=True)
+            event=next((e for e in build_events(c,s,body.pid,sources) if e['revision']==body.revision and e['issues']),None)
+            if not event:raise HTTPException(409,'检查来源已变化，请刷新')
+            last=event['logs'][0] if event['logs'] else {'id':0,'closed':0}
+            if last['id']!=body.previous or body.close==bool(last['closed']):
+                raise HTTPException(409,'核对状态已变化，请刷新')
+            c.execute('INSERT INTO registry_links(org,pid,revision,note,actor,closed) VALUES(?,?,?,?,?,?)',
+                      (s['org'],body.pid,body.revision,body.note.strip(),s['actor'],body.close))
+            core.audit(c,s,'registry.link.close' if body.close else 'registry.link.reopen',body.revision)
+            return {'ok':True}
+
+    @app.get('/api/v1/registry')
+    def view(version:int=0,cutoff:str='',s=Depends(core.access)):
+        if cutoff and not date_value(cutoff):raise HTTPException(422,'截止时间无效')
+        with core.connect() as c:
+            c.execute('BEGIN IMMEDIATE')
+            data=full_snapshot(c,s,version,cutoff=cutoff)
+            if cutoff:
+                core.audit(c,s,'registry.cutoff',cutoff)
+                return {'rows':data['catalog']['rows'],'revision':data['catalog']['revision'],'rule':data['catalog']['rule']}
+            core.audit(c,s,'registry.view',data['version'])
+            return data
 
     @app.post('/api/v1/registry/dictionary')
     def release(body:Change,s=Depends(core.access)):

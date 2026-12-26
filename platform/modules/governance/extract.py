@@ -58,7 +58,7 @@ def text_of(r):
         wb.close()
         return '\n'.join(lines),'Excel'
     if ext=='.txt':return data.decode('utf-8-sig'),'文本'
-    if ext=='.dcm':return '\n'.join(k+'：'+v for k,v in m.get('dicom',{}).items()),'DICOM 标签'
+    if ext=='.dcm':return '\n'.join(k+'：'+str(v) for k,v in m.get('dicom',{}).items()),'DICOM 标签'
     raise ValueError('unsupported')
 
 IMPRESSION_TITLES={'病理诊断','内镜诊断','影像诊断','检查结论','诊断意见','出院诊断','检查所见','补充意见','影像意见'}
