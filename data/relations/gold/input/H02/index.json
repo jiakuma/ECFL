@@ -1,0 +1,26 @@
+[
+  {
+    "master": "RB71FD3BF9FCA",
+    "name": "仿真9FCA",
+    "sex": "女",
+    "born": "1965-04-01",
+    "system": "HIS",
+    "issuer": "H02-IT",
+    "type": "就诊卡",
+    "number": "2A5DC9D790DF",
+    "start": "",
+    "end": ""
+  },
+  {
+    "master": "R000777",
+    "name": "仿真0777",
+    "sex": "女",
+    "born": "1965-04-01",
+    "system": "HIS",
+    "issuer": "H02-IT",
+    "type": "就诊卡",
+    "number": "A45CAD4DAB3C",
+    "start": "",
+    "end": ""
+  }
+]

@@ -1,0 +1,48 @@
+[
+  {
+    "system": "EMR",
+    "issuer": "H01-IT",
+    "type": "就诊卡",
+    "number": "045CF617937E",
+    "object": "BF2326DB0E0E",
+    "version": 2,
+    "kind": "病历",
+    "file": "8066FCACC07D.txt",
+    "when": "2025-01-03 09:00",
+    "available": "2025-02-02 09:00",
+    "signed": "2025-02-01 10:00",
+    "report": "2F00C2B8C30F",
+    "digest": "48539c466f7f97aadd49f7b5d1e5448c036c3cbda3e16b485f17743a64441710"
+  },
+  {
+    "system": "ENDO",
+    "issuer": "H01-IT",
+    "type": "就诊卡",
+    "number": "02E0525EB2BB",
+    "object": "441126418889",
+    "version": 2,
+    "kind": "内镜关键帧",
+    "file": "9825F746FBE0.png",
+    "when": "2025-01-03 09:00",
+    "available": "2025-01-05 10:00",
+    "signed": "2025-01-04 11:00",
+    "accession": "069A2BD67E21",
+    "frame": "F05",
+    "target": "",
+    "digest": "eeb20cc484112d982cc8e303c24e4aee05aeb5c525c95e6bfd358e212eea9ad4"
+  },
+  {
+    "system": "PATH",
+    "issuer": "H01-IT",
+    "type": "就诊卡",
+    "number": "147CDC2AE477",
+    "object": "CD0F23DBDA16",
+    "version": 2,
+    "kind": "病理",
+    "file": "A7EA36C8B16E.txt",
+    "when": "2025-01-03 09:00",
+    "available": "2025-02-02 09:00",
+    "signed": "2025-02-01 10:00",
+    "digest": "a91a9e0a29220e4f1c1092ee11174937fea3d26e2ac4ab0dcb1ff66ffc33ca3d"
+  }
+]

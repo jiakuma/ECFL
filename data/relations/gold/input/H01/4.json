@@ -1,0 +1,40 @@
+[
+  {
+    "system": "PATH",
+    "issuer": "H01-IT",
+    "type": "就诊卡",
+    "number": "3E91DC7C0B51",
+    "object": "A925EBF03C5F",
+    "version": 2,
+    "kind": "病理",
+    "file": "A925EBF03C5F.txt",
+    "when": "2025-01-03 09:00",
+    "available": "2025-01-05 10:00",
+    "signed": "2025-01-04 11:00",
+    "parent": "069A2BD67E21",
+    "sample": "S02",
+    "targets": [
+      "B"
+    ],
+    "collection": "7E54480242AF",
+    "slide": "D358A683077B",
+    "label": "鳞癌",
+    "withdraw": true,
+    "digest": "62063875e68c1d1b4f4b1b17adf584dad3af48fd5ff5298c5caa7c4d93c093d8"
+  },
+  {
+    "system": "PATH",
+    "issuer": "H01-IT",
+    "type": "就诊卡",
+    "number": "147CDC2AE477",
+    "object": "CD0F23DBDA16",
+    "version": 3,
+    "kind": "病理",
+    "file": "A7EA36C8B16E.txt",
+    "when": "2025-01-03 09:00",
+    "available": "2025-02-02 09:00",
+    "signed": "2025-02-01 10:00",
+    "withdraw": true,
+    "digest": "a91a9e0a29220e4f1c1092ee11174937fea3d26e2ac4ab0dcb1ff66ffc33ca3d"
+  }
+]

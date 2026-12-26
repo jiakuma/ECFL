@@ -1,0 +1,36 @@
+[
+  {
+    "system": "ENDO",
+    "issuer": "H01-IT",
+    "type": "就诊卡",
+    "number": "E8EB7F26B1AE",
+    "object": "A24A25B7F18F",
+    "version": 2,
+    "kind": "内镜关键帧",
+    "file": "54D486187937.png",
+    "when": "2025-01-03 09:00",
+    "available": "2025-01-05 10:00",
+    "signed": "2025-01-04 11:00",
+    "accession": "DC0948FFB999",
+    "digest": "6d82e85fd5f6e7341e36b5b86a9fb916d976052e9a94bd891bc0f71f512d5bca"
+  },
+  {
+    "system": "PATH",
+    "issuer": "H01-IT",
+    "type": "就诊卡",
+    "number": "2D956C504E7D",
+    "object": "F3D3CF4853F3",
+    "version": 1,
+    "kind": "补充报告",
+    "file": "F3D3CF4853F3.txt",
+    "when": "2025-01-03 09:00",
+    "available": "2025-01-05 10:00",
+    "signed": "2025-01-04 11:00",
+    "parent": "045AD94098F3",
+    "sample": "S01",
+    "targets": [
+      "A"
+    ],
+    "digest": "f933237fa21bf9f1c3a6e00745ef8a23b44824ae6f111178ac68cf31947a1712"
+  }
+]

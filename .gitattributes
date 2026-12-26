@@ -4,3 +4,8 @@
 *.xz.* binary
 *.webp binary
 *.png binary
+
+# Simulation manifests hash original bytes, including line endings.
+data/relations/**/input/** -text whitespace=cr-at-eol
+data/relations/**/*.dcm binary
+data/relations/**/*.pdf binary

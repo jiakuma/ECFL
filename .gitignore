@@ -20,3 +20,5 @@ Thumbs.db
 simulator/runs/
 platform/frontend/installed.ts
 platform/docs/ui/
+data/relations/**/truth/
+data/relations/**/answers.json

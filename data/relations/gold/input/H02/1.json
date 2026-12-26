@@ -1,0 +1,30 @@
+[
+  {
+    "system": "HIS",
+    "issuer": "H02-IT",
+    "type": "就诊卡",
+    "number": "2A5DC9D790DF",
+    "object": "346C371CA8F4",
+    "version": 1,
+    "kind": "治疗记录",
+    "file": "346C371CA8F4.txt",
+    "when": "2025-01-03 09:00",
+    "available": "2025-01-05 10:00",
+    "signed": "2025-01-04 11:00",
+    "digest": "6fbcb1ef18d961654fdf9b1d57bb7aedb0828c5604d34ce959b6b8c2456d22ca"
+  },
+  {
+    "system": "HIS",
+    "issuer": "H02-IT",
+    "type": "就诊卡",
+    "number": "A45CAD4DAB3C",
+    "object": "E8F38F3857BD",
+    "version": 1,
+    "kind": "治疗记录",
+    "file": "E8F38F3857BD.txt",
+    "when": "2025-01-03 09:00",
+    "available": "2025-01-05 10:00",
+    "signed": "2025-01-04 11:00",
+    "digest": "b9f5040db5007f47f57fc8fb98b613acf8fcf3f423cd521da5e08969ee5c13be"
+  }
+]
