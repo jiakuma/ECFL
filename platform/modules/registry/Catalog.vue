@@ -1,19 +1,23 @@
 <script setup lang="ts">
+import NavLink from '../../frontend/dashboard/NavLink.vue'
 import {computed,ref,watch} from 'vue'
+import {type Point,unresolved,dateLabel} from './events'
+import {protect} from '../../frontend/leave'
 import {api} from '../../frontend/api'
 import {DetailDrawer,EvidenceTrail} from '../../frontend/dashboard'
 import Thumbnail from './Thumbnail.vue'
-type Asset={id:number;v:number;pid:number;master:number;code:string;name:string;title:string;domain:string;event:string;kind:string;image:boolean;eligible:boolean;pair:boolean;same:boolean;ready:boolean;at:string;seen:string;signed:string;stage:string;series:string;order:number;thickness:number;meta:any;report:string;acc:string;gap:string;hash:string;format:string;clearance:string;subject:string;linked?:string;examSubject:string;candidates:any[];pairedReport:number;manual:boolean;action:string;options:any[];labels:string[];paths:any[];sites:any[];issues:string[];snippets:string[][];fields:any[]}
-const props=defineProps<{data:any;mode:string;context:string;write:boolean}>()
-const emit=defineEmits<{refresh:[];open:[asset:Asset];fields:[]}>()
+type Asset={linkProblem:string;id:number;v:number;pid:number;master:number;code:string;name:string;title:string;domain:string;event:string;kind:string;image:boolean;eligible:boolean;pair:boolean;same:boolean;ready:boolean;at:string;seen:string;signed:string;stage:string;series:string;order:number;thickness:number;meta:any;report:string;acc:string;gap:string;hash:string;format:string;clearance:string;subject:string;linked?:string;examSubject:string;candidates:any[];pairedReport:number;manual:boolean;action:string;options:any[];labels:string[];paths:any[];sites:any[];issues:string[];snippets:string[][];fields:any[]}
+const props=defineProps<{data:any;mode:string;context:string;write:boolean;work?:string;subject?:string}>()
+const emit=defineEmits<{refresh:[];event:[pid:number,id:string];open:[asset:Asset];fields:[]}>()
 const cat=computed(()=>props.data.catalog)
 const rows=computed<Asset[]>(()=>cat.value.rows)
 const domains=['内镜','CT','病理','临床','检验','治疗','随访']
 const domain=ref('内镜'),query=ref(''),filter=ref('全部图片'),page=ref(1),view=ref('图片'),selected=ref(0)
 const from=ref(''),until=ref(''),state=ref(''),manifest=ref<any>()
-const quality=ref('证据缺口'),left=ref(0),right=ref(0),reason=ref(''),target=ref(''),err=ref(''),saving=ref(false)
+const left=ref(0),right=ref(0),reason=ref(''),target=ref(''),err=ref(''),saving=ref(false)
+protect(()=>reason.value.trim()&&(identity.value||selected.value)?'核对依据尚未提交':'')
 const candidate=ref(''),mapping=ref({system:'',issuer:'',type:'',number:'',start:'',end:''})
-const identity=computed(()=>quality.value==='院内身份'&&props.mode==='质量核对')
+const identity=computed(()=>props.work==='身份异常'&&props.mode==='质量核对')
 const people=computed<any[]>(()=>props.data.people)
 const person=(pid:number)=>people.value.find(p=>p.id===pid)
 const source=computed(()=>rows.value.find(a=>a.id===selected.value))
@@ -33,8 +37,7 @@ const analysis=computed(()=>props.mode==='关联分析')
 const audit=computed(()=>props.mode==='质量核对')
 const grid=computed(()=>!audit.value&&domain.value==='内镜'&&view.value==='图片')
 const subset=computed(()=>rows.value.filter(a=>a.domain===domain.value&&hit(a)))
-const filtered=computed(()=>audit.value?rows.value.filter(a=>(a.gap||a.issues.length||a.meta.targets?.length>1||a.meta.prior)&&hit(a)):
- grid.value?subset.value.filter(a=>a.image&&match(a,filter.value)):
+const filtered=computed(()=>grid.value?subset.value.filter(a=>a.image&&match(a,filter.value)):
  subset.value.filter(a=>view.value==='切片'?a.image:!a.image))
 const labs=computed(()=>filtered.value.flatMap(a=>a.fields.filter(f=>f.code)))
 const labCount=(a:Asset)=>a.fields.filter(f=>f.code).length
@@ -49,15 +52,58 @@ function summary(a:Asset){
  return finding?.value?.slice(0,34)||a.meta.label||(a.pair?'检查已配对':a.stage)
 }
 const shown=computed(()=>filtered.value.slice((page.value-1)*12,page.value*12))
-const count=computed(()=>Math.max(1,Math.ceil(filtered.value.length/12)))
-watch([domain,query,view,filter,quality,state,from,until],()=>page.value=1)
-watch(()=>props.mode,()=>{selected.value=0;choose('内镜');quality.value='证据缺口';filter.value=analysis.value?filters[1]:filters[0]})
+const count=computed(()=>Math.max(1,Math.ceil((props.work==='关联异常'?related.value.length:filtered.value.length)/12)))
+watch([domain,query,view,filter,state,from,until],()=>page.value=1)
+watch(()=>props.mode,()=>{selected.value=0;choose('内镜');filter.value=analysis.value?filters[1]:filters[0]})
 watch(()=>cat.value.revision,()=>{selected.value=0;manifest.value=undefined;page.value=Math.min(page.value,count.value)})
 function choose(d:string){domain.value=d;query.value='';state.value='';from.value='';until.value='';view.value=d==='内镜'?'图片':'报告';filter.value=filters[0];page.value=1}
 function inspect(a:Asset){candidate.value='';selected.value=a.id;reason.value='';target.value=a.sites[0]?.key||'';err.value=''}
+if(props.work==='关联异常'&&props.subject?.startsWith('asset:')){
+ const found=rows.value.find(a=>a.linkProblem&&['asset',a.id,a.v].join(':')===props.subject)
+ if(found)inspect(found)
+ else err.value='证据状态已变化，请重新选择'
+}
 function open(a:Asset){selected.value=0;emit('open',a)}
 function byId(n:number){return rows.value.find(x=>x.id===n)!}
-const actions=computed(()=>cat.value.logs.filter((x:any)=>x.subject===source.value?.subject))
+const identityIssues=computed(()=>cat.value.pending.filter((i:any)=>i.identity))
+const identityHistory=computed(()=>cat.value.logs.filter((x:any)=>left.value&&
+ (x.subject==='person:'+left.value||x.subject==='alias:'+left.value||
+ (x.subject.startsWith('person:')&&Number(x.target)===left.value))))
+const logIndex=computed(()=>{
+ const index=new Map<string,any[]>()
+ for(const x of cat.value.logs){
+  if(!index.has(x.subject))index.set(x.subject,[])
+  index.get(x.subject)!.push(x)
+ }
+ return index
+})
+function historyFor(a:Asset){
+ return [...(logIndex.value.get(a.subject)||[]),...(logIndex.value.get(a.examSubject)||[])].sort((x,y)=>y.id-x.id)
+}
+const actions=computed(()=>source.value?historyFor(source.value):[])
+const scope=ref('待处理'),patient=ref(0)
+type LinkRow={pid:number;name:string;code:string;title:string;number:string;at:string|null;problem:string;last:string;key:string;event:string;asset?:Asset}
+const related=computed(()=>{
+ const list:LinkRow[]=[]
+ const pending=scope.value==='待处理',images=scope.value==='全部内镜图片'
+ if(!images)for(const p of people.value){
+  for(const e of p.events as Point[]){
+   if(!e.issues.length||!(pending?unresolved(e):e.logs.length))continue
+   list.push({pid:p.id,name:p.name,code:p.code,title:e.domain,number:e.accession||e.event,at:e.at,
+    problem:e.issues.join('、'),last:e.logs.length?(e.logs[0].closed?'已核对':'重新打开'):'',
+    key:'event:'+e.id,event:e.id})
+  }
+ }
+ for(const a of rows.value){
+  const log=historyFor(a)[0]
+  if(!(images?a.kind==='内镜关键帧':pending?a.linkProblem:log))continue
+  list.push({pid:a.pid,name:a.name,code:a.code,title:a.title,number:a.meta.frame||a.meta.sample||a.acc||a.kind,
+   at:a.at,problem:a.linkProblem,last:log?.action||'',key:'asset:'+a.id,event:a.event,asset:a})
+ }
+ const q=query.value.trim().toLowerCase()
+ return list.filter(r=>(!patient.value||patient.value===r.pid)&&[r.name,r.code,r.title,r.number,r.problem,r.asset?.acc,r.at].join(' ').toLowerCase().includes(q))
+})
+watch([scope,patient],()=>page.value=1)
 const merged=computed(()=>left.value&&cat.value.groups[left.value]!==left.value)
 const impact=computed(()=>rows.value.filter(a=>[left.value,merged.value?cat.value.groups[left.value]:right.value].includes(a.pid)))
 const confirmed=ref<number[]>([]),isolate=ref(false)
@@ -84,13 +130,10 @@ function steps(a:Asset,path:any){
 <div class="catalog">
 <div v-if="mode==='资源目录'" class="domains">
 <button v-for="d in domains" :aria-pressed="domain===d" @click="choose(d)">{{d}}<b>{{reportCount(rows.filter(a=>a.domain===d))}}</b></button>
-<span class="grow"/><small>按报告去重</small><button aria-label="字段明细" @click="emit('fields')">字段明细 ↗</button>
+<span class="grow"/><small>按报告去重</small><NavLink aria-label="字段明细" @click="emit('fields')">字段明细</NavLink>
 </div>
 <div v-if="analysis" class="compare">
 <button v-for="f in filters.slice(1,4)" :aria-pressed="filter===f" @click="filter=f">{{f}}<b>{{imgs.filter(a=>match(a,f)).length}} 张</b><small>{{ids(imgs.filter(a=>match(a,f)))}} 位患者</small></button>
-</div>
-<div v-if="audit" class="domains">
-<button v-for="t in ['证据缺口','院内身份','隔离记录','裁决历史']" @click="quality=t;err='';reason=''" :aria-pressed="quality===t">{{t}}</button>
 </div>
 <template v-if="mode==='字典与版本'">
 <div class="row"><b>资源快照</b><small>规则 {{cat.rule}}　·　字典 V{{data.version}}　·　{{rows.length}} 份资产</small><span class="grow"/><button class="edge" v-if="write" @click="save('保存快照')" :disabled="saving||cat.history[0]?.valid">保存快照</button></div>
@@ -99,6 +142,8 @@ function steps(a:Asset,path:any){
 <p v-for="r in manifest.refs">#{{r[1]}}　版本 {{r[2]}}　摘要 {{r[3].slice(0,16)}}　事件 {{r[4]}}</p></details>
 </template>
 <template v-else-if="identity">
+<details v-if="identityIssues.length" open><summary>已隔离的身份冲突 · {{identityIssues.length}} 条</summary>
+<p v-for="i in identityIssues">{{i.object}}　{{i.issue}}</p></details>
 <div class="compare two">
 <section v-for="side in [0,1]">
 <b>{{side?'目标身份':'来源身份'}}</b>
@@ -110,6 +155,8 @@ function steps(a:Asset,path:any){
 </template>
 </section>
 </div>
+<details v-if="left" open><summary>处理记录 · {{identityHistory.length}} 条</summary>
+<p v-for="x in identityHistory">{{x.created}} UTC　{{x.actor}}　{{x.action}}　{{x.subject.startsWith('alias:')?x.target:person(Number(x.target))?.name}}　{{x.note}}</p></details>
 <details v-if="write&&left"><summary>为来源身份登记院内编号</summary>
 <div class="row tools"><input v-model="mapping.system" placeholder="来源系统"><input v-model="mapping.issuer" placeholder="签发方"><input v-model="mapping.type" placeholder="编号类型"><input v-model="mapping.number" placeholder="原始编号"><label>起始日 <input v-model="mapping.start" type="date"></label><label>截止日（不含） <input v-model="mapping.end" type="date"></label>
 <button class="edge" :disabled="!reason.trim()||saving" @click="save('登记编号')">登记编号</button></div></details>
@@ -118,11 +165,23 @@ function steps(a:Asset,path:any){
 <p>涉及 {{impact.length}} 份来源资料。合并调整本院资源统计，原件归属保持不变，拆分按原来源恢复。变更后旧引用与当前快照需重新核验。</p>
 <div class="row" v-if="write"><input v-model="reason" placeholder="核对依据" maxlength="400"><button v-for="a in ['合并','拆分','不同人','暂缓']" class="edge" :disabled="saving||!reason.trim()||!left||(a==='拆分'&&(!merged||!splitReady))||(['合并','不同人'].includes(a)&&(!right||right===left))" @click="save(a)">{{a}}</button></div>
 </template>
-<template v-else-if="audit&&quality==='隔离记录'">
-<p v-for="p in cat.pending">{{p.object}}　·　{{p.issue}}　·　未发布</p><p v-if="!cat.pending.length">暂无隔离记录</p>
-</template>
-<template v-else-if="audit&&quality==='裁决历史'">
-<p v-for="x in cat.logs">{{x.created}} UTC　{{x.actor}}　{{x.action}}　{{x.subject}} → {{x.target}}　{{x.note}}　·　影响 {{JSON.parse(x.impact).assets.length}} 份资料</p><p v-if="!cat.logs.length">暂无裁决记录</p>
+<template v-else-if="work==='关联异常'">
+<div class="row tools">
+<input type="search" v-model="query" placeholder="患者、资料、检查号或问题">
+<select v-model="patient" aria-label="患者"><option :value="0">全部患者</option><option v-for="p in people" :value="p.id">{{p.name}} · {{p.code}}</option></select>
+<select v-model="scope" aria-label="关联范围"><option>待处理</option><option>有处理记录</option><option>全部内镜图片</option></select>
+<span class="grow"/><small>{{related.length}} 条</small>
+<button :disabled="page<=1" @click="page--">上一页</button>{{page}} / {{count}}<button :disabled="page>=count" @click="page++">下一页</button>
+</div>
+<div class="links">
+<table v-if="related.length"><thead><tr><th>患者</th><th>检查或资料</th><th>发生时间</th><th>关联问题</th><th>操作</th></tr></thead>
+<tbody><tr v-for="r in related.slice((page-1)*12,page*12)" :key="r.key">
+<td>{{r.name}}<small>{{r.code}}</small></td><td>{{r.title}}<small>{{r.number}}</small></td>
+<td>{{dateLabel(r.at)}}</td><td>{{r.problem||'—'}}<small v-if="r.last">{{r.last}}</small></td>
+<td><button @click="r.asset?inspect(r.asset):emit('event',r.pid,r.event)">{{r.asset?'查看依据':'查看事件'}}</button></td>
+</tr></tbody></table>
+<p v-else class="empty">暂无符合条件的关联记录</p>
+</div>
 </template>
 <template v-else>
 <div class="row tools">
@@ -146,14 +205,12 @@ function steps(a:Asset,path:any){
 <span class="grow"/><button @click="page--" :disabled="page===1">上一页</button>{{page}} / {{count}}<button @click="page++" :disabled="page>=count">下一页</button>
 </div>
 <div v-if="grid" class="frames">
-<button v-for="a in shown" :key="a.id" @click="inspect(a)">
-<div><Thumbnail v-if="a.ready" :path="[a.pid,a.id,a.v].join('/')" :context="context"/><span v-else>无法读取</span><i>{{a.meta.frame||'#'+a.id}}</i></div>
+<button v-for="a in shown" :key="a.id" @click="inspect(a)"><div><Thumbnail v-if="a.ready" :path="[a.pid,a.id,a.v].join('/')" :context="context"/><span v-else>无法读取</span><i>{{a.meta.frame||'#'+a.id}}</i></div>
 <strong>{{a.name}}　{{a.at?.slice(0,10)||'时间未明'}}</strong>
-<small :class="{confirmed:a.labels.length}">{{a.labels.join('、')||a.gap}} {{a.sites[0]?.site?.replace(/ /g,'')}}</small>
-</button>
+<small :class="{confirmed:a.labels.length}">{{a.labels.join('、')||a.gap}} {{a.sites[0]?.site?.replace(/ /g,'')}}</small></button>
 </div>
 <table v-else><thead><tr><th>资料 / 来源</th><th>患者</th><th>发生时间</th><th>依据与质量</th><th></th></tr></thead>
-<tbody><tr v-for="a in shown" :key="a.id"><td>{{a.title}}<small>{{a.acc||a.meta.sample||a.kind}} {{a.series?' · 序列 '+a.series.slice(-6)+' / '+a.order:''}}</small></td><td>{{a.name}}<small>{{a.code}}</small></td><td>{{a.at||'未记录'}}</td><td>{{a.issues.join('、')||a.gap||(a.meta.targets?.length>1?'混合取材':a.meta.prior?'病灶连续性未确认':summary(a))}}</td><td><button @click="inspect(a)">查看依据</button></td></tr></tbody></table>
+<tbody><tr v-for="a in shown" :key="a.id"><td>{{a.title}}<small>{{a.acc||a.meta.sample||a.kind}} {{a.series?' · 序列 '+a.series.slice(-6)+' / '+a.order:''}}</small></td><td>{{a.name}}<small>{{a.code}}</small></td><td>{{a.at||'未记录'}}</td><td>{{a.issues.join('、')||a.gap||(a.meta.targets?.length>1?'混合取材':a.meta.prior?'病灶连续性未确认':summary(a))}}</td><td><NavLink @click="inspect(a)">查看依据</NavLink></td></tr></tbody></table>
 <p v-if="!filtered.length" class="empty">当前范围没有符合条件的资料</p>
 </template>
 <p role="alert" v-if="err&&!source">{{err}}</p>
@@ -168,10 +225,11 @@ function steps(a:Asset,path:any){
 <template v-if="source.subject">
 <div class="frameProof"><Thumbnail v-if="source.ready" :path="[source.pid,source.id,source.v].join('/')" :context="context"/></div>
 <p>{{source.meta.resolution}}　{{source.acc||'缺少检查号'}}　{{source.gap}}</p>
+<p v-if="source.meta.locationSource && source.sites.length">{{source.meta.locationSource}} · {{source.sites.map((s:any)=>s.site).join('、')}}</p>
 <template v-for="path in source.paths.length?source.paths:[null]">
 <EvidenceTrail :steps="steps(source,path)"/>
-<p v-if="path">病理原文　{{byId(path.report)?.fields.find((f:any)=>f.key==='正文')?.value?.split('\n')[0]||'核对原件'}}</p>
-<button v-if="path" @click="open(byId(path.report))">{{path.site}} · 取材 {{path.collection}} · 病理原件 V{{path.version}} ↗</button>
+<p v-if="path">病理原文　{{byId(path.report)?.meta.quote||byId(path.report)?.fields.find((f:any)=>f.key==='正文')?.value?.split('\n')[0]||'核对原件'}}</p>
+<NavLink v-if="path" @click="open(byId(path.report))">{{path.site}} · 取材 {{path.collection}} · 病理原件 V{{path.version}}</NavLink>
 </template>
 <div v-if="write" class="decision">
 <div v-if="source.candidates.length">
@@ -187,9 +245,11 @@ function steps(a:Asset,path:any){
 <button class="edge" v-for="act in ['确认','改绑','否认','解除','暂缓']" @click="save(act)" :disabled="saving||!reason.trim()||(['确认','改绑'].includes(act)&&!target)">{{act}}</button>
 <p role="alert" v-if="err">{{err}}</p>
 </div>
-<p v-for="x in actions">{{x.created}} · {{x.action}} {{x.target}} · {{x.note}}</p>
+<details v-if="actions.length" open><summary>处理记录 · {{actions.length}} 条</summary>
+<p v-for="x in actions">{{x.created}} UTC · {{x.actor}} · {{x.action}} {{x.target}} · {{x.note}}</p></details>
 </template>
-<p v-if="source.meta.sample&&source.meta.targets">标本 {{source.meta.sample}}　病灶 {{source.meta.targets.join('、')}}　切片 {{source.meta.slide||'未登记'}}</p>
+<p v-if="source.meta.collectionNote">取材记录　{{source.meta.collectionNote}}</p>
+<p v-if="source.meta.sample&&source.meta.targets">标本 {{source.meta.sample}}　病灶 {{source.meta.targets.join('、')||'未关联'}}　切片 {{source.meta.slide||'未登记'}}</p>
 <p v-for="s in source.snippets">{{s.join(' · ')}}</p>
 <details v-if="!source.image"><summary>查看字段及来源</summary><p v-for="f in source.fields">{{f.key}}　{{f.raw}} {{f.unit}} {{f.reference}}　·　{{f.source}}</p></details>
 <small>SHA-256　{{source.hash}}</small>

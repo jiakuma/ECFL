@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NavLink from './NavLink.vue'
 import type {ArchiveFile} from './archive'
 defineProps<{items:ArchiveFile[];notice:string}>()
 defineEmits<{remove:[ArchiveFile];compare:[];enter:[]}>()
@@ -13,7 +14,7 @@ defineEmits<{remove:[ArchiveFile];compare:[];enter:[]}>()
 </div>
 <span class="spacer"/>
 <button type="button" class="compare" :disabled="!items.length" @click="$emit('compare')">{{items.length===1?'打开文件':'并排查看'}}</button>
-<button type="button" class="enter" @click="$emit('enter')">阅览区　→</button>
+<NavLink type="button" class="enter" @click="$emit('enter')">阅览区</NavLink>
 </div>
 </template>
 <style scoped>

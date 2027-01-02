@@ -27,26 +27,31 @@ section{padding-top:42px;min-width:0}.line{display:grid;grid-template-columns:mi
 [hidden]{display:none!important}
 @media(max-width:940px){main{display:block}.wrap{padding:0 18px}form{min-height:auto;border:0;padding:28px 0 0}section{padding:22px 0}.chart{grid-template-columns:1fr}.line{grid-template-columns:1.7fr 1fr 1fr 55px;font-size:13px}.line>span:nth-child(4){display:none}header small{display:none}.stats{gap:16px}}
 </style></head>
-<body><header><div class="wrap"><div class="logo"><svg viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M26 5H14A10 10 0 0 0 4 15v4A10 10 0 0 0 14 29h12 M25 11H15a5 5 0 0 0-5 5v2a5 5 0 0 0 5 5h10M16 17h11"/></svg>ECFL</div>仿真数据引擎<span class="grow"></span><small>食管癌专病　/　本地生成</small></div></header>
+<body><header><div class="wrap"><div class="logo"><svg viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M26 5H14A10 10 0 0 0 4 15v4A10 10 0 0 0 14 29h12 M25 11H15a5 5 0 0 0-5 5v2a5 5 0 0 0 5 5h10M16 17h11"/></svg>ECFL</div>仿真数据引擎 1.3.0<span class="grow"></span><small>食管癌专病　/　本地生成</small></div></header>
 <div class="wrap"><main><form id="form"><div class="row" style="margin-bottom:24px;gap:5px"><h1 style="margin:0">新建批次</h1><span class="grow"></span><a href="/diagnoses" target="_blank" rel="noopener">诊断样本 ↗</a><a href="/samples" target="_blank" rel="noopener">综合样本 ↗</a></div>
-<label>数据集<select id="profile"><option value="clinical">临床仿真 · 详版报告</option><option value="standard">标准病例</option><option value="fault">异常回归</option><option value="scale">性能测试 · JSONL</option></select></label>
+<label>数据集<select id="profile"><option value="course16">原始 16 人 · 更新治理关联</option><option value="identity">身份关联 · 五轮交付</option><option value="clinical">临床仿真 · 详版报告</option><option value="governance">独立治理异常样本 · 新建</option><option value="standard">标准病例</option><option value="fault">异常回归</option><option value="scale">性能测试 · JSONL</option></select></label>
 <div class="pair"><label>患者人数<input id="count" type="number" min="1" max="1200" required value="48"></label><label>随机种子<input id="seed" type="number" required value="261225" min="1" max="999999"></label></div>
 <div id="mediaArea" class="pair"><label>配图人数<input type="number" id="media" min="0" max="100" value="0" required></label><label>每序列切片数<input type="number" id="slices" min="2" max="64" required value="16"></label></div>
 <div id="routeArea"><div class="row"><h3>诊疗路径</h3><span class="grow"></span><button type="button" id="toggle">全选 / 清空</button></div><div id="options" class="options"></div></div>
+<label id="noiseArea" hidden>新增文书姓名扰动比例（%）<input id="noise" type="number" min="0" max="100" value="10" required></label>
 <div id="faultArea" hidden></div>
 <div class="actions"><button id="make" class="primary">生成并校验</button></div><p id="msg" role="status"></p>
 </form><section><h1>生成记录</h1><div class="line head"><span>批次</span><span>人数</span><span>事件数</span><span>校验</span><span></span></div><div id="history"></div><div id="detail"></div></section></main></div>
 <script>
 const $=s=>document.getElementById(s),num=v=>Number(v).toLocaleString('en-US')
-const names={clinical:'临床仿真',standard:'标准病例',fault:'异常回归',scale:'性能测试'}
+const names={identity:'身份关联',governance:'数据治理',clinical:'临床仿真',standard:'标准病例',fault:'异常回归',scale:'性能测试'}
 const node=(tag,str='',cls='')=>{const el=document.createElement(tag);el.textContent=str;el.className=cls;return el}
 let picked='',initialized=false,pending='',timer
 $('profile').onchange=()=>{
  const mode=$('profile').value
- $('count').max=mode==='scale'?100000:1200
- $('count').value={clinical:48,standard:120,fault:60,scale:10000}[mode]
- $('seed').value={clinical:261225,standard:202612,fault:202613,scale:202614}[mode]
- $('mediaArea').hidden=!['standard','clinical'].includes(mode);$('routeArea').hidden=mode==='fault';$('faultArea').hidden=mode!=='fault'
+ $('noiseArea').hidden=$('noise').disabled=mode!=='identity'
+ $('count').min=mode==='identity'?30:1
+ $('count').max=mode==='identity'?48:mode==='scale'?100000:mode==='governance'?300:1200
+ $('count').value={identity:30,course16:16,governance:18,clinical:48,standard:120,fault:60,scale:10000}[mode]
+ $('seed').value={identity:261231,course16:261234,governance:261228,clinical:261225,standard:202612,fault:202613,scale:202614}[mode]
+ $('count').disabled=$('seed').disabled=mode==='course16'
+ $('make').textContent=mode==='course16'?'更新原库关联':'生成并校验'
+ $('mediaArea').hidden=!['standard','clinical'].includes(mode);$('routeArea').hidden=['identity','course16','fault','governance'].includes(mode);$('faultArea').hidden=mode!=='fault'
 }
 $('count').oninput=()=>{$('media').value=Math.min(+$('count').value,+$('media').value)}
 $('toggle').onclick=()=>{const boxes=[...$('options').querySelectorAll('input')],val=!boxes.every(x=>x.checked);boxes.forEach(x=>x.checked=val)}
@@ -67,18 +72,18 @@ function render(data){
   row.append(tag,node('span',num(run.people)),node('span',num(run.events)),node('span',run.verified?'通过':'待校验'),a);h.append(row)
   if(picked!==run.id)continue
   const d=$('detail');d.replaceChildren()
-  const title=node('div','','row');title.append(node('h2',names[run.profile]),node('span','','grow'),node('small','种子 '+run.seed));d.append(title)
+  const title=node('div','','row');title.append(node('h2',names[run.profile]),node('span','','grow'),node('small',(run.version||'')+' · 种子 '+run.seed));d.append(title)
   const stats=node('div','','stats')
-  for(const [txt,val] of [['住院',run.stays],['标本',run.specimens],['检验结果',run.labs],['影像序列',run.series],['批次索引',run.indexes]]){
-   const cell=node('div');cell.append(node('b',num(val)),node('small',txt));stats.append(cell)
+  for(const [txt,val] of run.profile==='identity'?[['文件',run.files],['导入轮次',5],['医院',Object.keys(run.sites).length],['影像序列',run.series],['姓名扰动',run.config.noise+'%']]:[['住院',run.stays],['标本',run.specimens],['检验结果',run.labs],['影像序列',run.series],['批次索引',run.indexes]]){
+   const cell=node('div');cell.append(node('b',typeof val==='string'?val:num(val)),node('small',txt));stats.append(cell)
   }
-  const group=run.profile==='fault'?run.errors:run.routes,scale=Math.max(...Object.values(group))
+  const group=['identity','fault'].includes(run.profile)?run.errors:run.routes,scale=Math.max(...Object.values(group))
   const chart=node('div','','chart')
   for(const [k,v] of Object.entries(group)){
     const bar=node('div','','bar'),i=node('i');i.style.width=(100*v/scale)+'%'
-    bar.append(node('span',data.routes[k]||data.faults[k]),i,node('span',num(v)));chart.append(bar)
+    bar.append(node('span',data.routes[k]||data.faults[k]||k),i,node('span',num(v)));chart.append(bar)
   }
-  const dir=node('small',run.path);dir.id='dir';d.append(stats,node('h3',run.profile==='fault'?'异常类型':'诊疗路径'),chart,dir)
+  const dir=node('small',run.path);dir.id='dir';d.append(stats,node('h3',run.profile==='identity'?'身份与质量场景':run.profile==='fault'?'异常类型':run.profile==='governance'?'治理场景':'诊疗路径'),chart,dir)
  }
 }
 async function update(){
@@ -87,16 +92,18 @@ async function update(){
  $('make').disabled=busy
  if(busy){pending=j.id;$('msg').textContent=j.state==='busy'?'正在生成　'+j.done+' / '+j.total:'正在核对报告与索引';timer=setTimeout(update,1250)}
  else if(j.state==='error')$('msg').textContent=j.error
- else if(pending&&pending===j.id){picked=pending;pending='';$('msg').textContent='生成完成，校验通过'}
+ else if(pending&&pending===j.id){picked=pending;pending='';$('msg').textContent=j.id==='course16'?`已更新 ${j.result.exams} 次内镜 · ${j.result.specimens} 份活检标本`:'生成完成，校验通过'}
  render(data)
 }
 $('form').onsubmit=async e=>{
  e.preventDefault();clearTimeout(timer);$('make').disabled=true
  const payload=Object.fromEntries(['profile','count','media','seed','slices'].map(k=>[k,$(k).value]))
+ if(payload.profile==='identity')payload.noise=Number($('noise').value)
  payload.choices=[...$('options').querySelectorAll('input')].filter(el=>el.checked||payload.profile==='fault').map(el=>el.value)
  try{const result=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json','X-Generator':'1'},body:JSON.stringify(payload)}).then(r=>r.json())
  if(result.error)throw Error(result.error)
  pending=result.id;await update()}catch(e){$('msg').textContent=e.message;$('make').disabled=false}
 }
+$('profile').onchange()
 update()
 </script></body></html>

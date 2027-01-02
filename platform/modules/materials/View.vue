@@ -1,13 +1,16 @@
 <script setup lang="ts">
+import NavLink from '../../frontend/dashboard/NavLink.vue'
 import Icon from '../../frontend/Symbol.vue'
 import {protect} from '../../frontend/leave'
 import Batch from './Batch.vue'
-import {ref,nextTick,watch,onMounted,onUnmounted,computed} from 'vue'
+import Aggregation from './Aggregation.vue'
+import {inject,ref,nextTick,watch,onMounted,onUnmounted,computed} from 'vue'
 import {api,type Session} from '../../frontend/api'
 type Identity={id:number;code:string;name:string;version:number}
 type Item={id:number;filename:string;size:number;status:string;created:string;patient:Identity|null}
 defineOptions({panelLabel:'已提交资料'})
 const props=defineProps<{session:Session;patient?:Identity}>()
+const nav=inject<{open:(module:string,id?:number)=>void}>('intake.navigation')
 const ctx=props.session.actor+':'+props.session.org
 const items=ref<Item[]>([]),pending=ref<Item[]>([]),linked=ref(true)
 const error=ref(''),message=ref(''),busy=ref(false),uploading=ref(false)
@@ -126,16 +129,18 @@ async function confirmBind(){
   }catch(e:any){previewError.value=e.message}
   finally{busy.value=false}
 }
-onMounted(load)
+onMounted(()=>{if(props.patient)load()})
 onUnmounted(()=>{alive=false;controller.abort();release()})
 </script>
 <template>
-<section class="fileCenter" :class="{embedded:patient}">
-<div class="row" :class="{studioHeading:!patient}"><img v-if="!patient" class="pageArt" src="/studio/H05.webp" alt=""><component :is="patient?'h2':'h1'">{{patient?'已提交资料':'我的资料'}}</component><span class="grow"/>
+<Aggregation v-if="!patient" :session="session"/>
+<section v-else class="fileCenter" :class="{embedded:patient}">
+<div class="row" :class="{studioHeading:!patient}"><img v-if="!patient" class="pageArt" src="/studio/H05.webp" alt=""><component :is="patient?'h2':'h1'">{{patient?'已提交资料':'数据汇聚'}}</component><span class="grow"/>
 <template v-if="session.write">
+<NavLink v-if="!patient&&nav" @click="nav.open('governance')">数据解析</NavLink>
 <Batch v-if="!patient" :ctx="ctx" @refresh="load"/>
 <button v-if="patient&&pending.length" @click="choose?.showModal()">关联已有资料（{{pending.length}}）</button>
-<input ref="picker" type="file" multiple accept=".pdf,application/pdf" hidden @change="upload">
+<input ref="picker" type="file" :multiple="!!patient" accept=".pdf,application/pdf" hidden @change="upload">
 <button :class="{primary:!patient}" :disabled="uploading||busy" @click="picker?.click()">{{uploading?'正在上传…':'＋ 上传 PDF'}}</button>
 </template></div>
 <div class="fileDesk"><aside class="formats"><strong>文件分类</strong>

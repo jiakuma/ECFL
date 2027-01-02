@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 TYPES={'.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.pdf':'application/pdf',
        '.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-       '.dcm':'application/dicom','.txt':'text/plain','.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}
+       '.dcm':'application/dicom','.csv':'text/csv','.json':'application/json','.txt':'text/plain','.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}
 def mime(name):
     return TYPES.get(PurePosixPath(name).suffix.lower(),'application/octet-stream')
 
@@ -22,6 +22,14 @@ def migrate(c):
     c.execute("""CREATE TABLE batches(id INTEGER PRIMARY KEY,org TEXT,actor TEXT,name TEXT,created TEXT DEFAULT CURRENT_TIMESTAMP)""")
     c.execute("""CREATE TABLE batch_lines(id INTEGER PRIMARY KEY,batch INTEGER REFERENCES batches(id),path TEXT,
               code TEXT,name TEXT,kind TEXT,day TEXT,state TEXT,issue TEXT,material INTEGER)""")
+
+def provenance(c):
+    c.execute("ALTER TABLE batches ADD COLUMN source TEXT DEFAULT ''")
+    c.execute("ALTER TABLE batches ADD COLUMN parent INTEGER REFERENCES batches(id)")
+    c.execute("CREATE INDEX batch_items ON batch_lines(batch,state)")
+
+def resumable(c):
+    c.execute('ALTER TABLE batch_lines ADD COLUMN retryable INTEGER DEFAULT 0')
 
 def guard_zip(data):
     with zipfile.ZipFile(BytesIO(data)) as f:
@@ -38,7 +46,8 @@ def validate(path,data):
         with Image.open(stream) as im:
             if im.format not in ('PNG','JPEG') or im.width*im.height>30000000:raise ValueError()
             im.verify()
-    if ext=='.txt':data.decode('utf-8-sig')
+    if ext in ('.txt','.csv'):data.decode('utf-8-sig')
+    if ext=='.json':json.loads(data.decode('utf-8-sig'))
     if ext=='.dcm':
         ds=dcmread(stream,stop_before_pixels=True)
         tags={k:str(ds[k].value) for k in ('StudyInstanceUID','SeriesInstanceUID','SOPInstanceUID','Modality','SeriesDescription','StudyDate','InstanceNumber','BurnedInAnnotation') if k in ds}
@@ -57,7 +66,7 @@ def validate(path,data):
 def begin(c,s,name):
     return c.execute('INSERT INTO batches(org,actor,name) VALUES(?,?,?)',(s['org'],s['actor'],name)).lastrowid
 
-EVENT_COLUMNS={'event':'事件编号','encounter':'就诊编号','when':'发生时间','signed':'签发时间',
+EVENT_COLUMNS={'sex':'性别','born':'出生日期','event':'事件编号','encounter':'就诊编号','when':'发生时间','signed':'签发时间',
     'available':'首次可见时间','stage':'诊疗阶段','title':'单据名称','accession':'流水号','dept':'申请科室'}
 
 EVENT_COLUMNS.update(system='来源系统',issuer='签发方',number='来源编号',type='编号类型',
@@ -94,7 +103,7 @@ def process(core,s,key,data,meta=None,create=False):
         row=c.execute("""SELECT l.* FROM batch_lines l JOIN batches b ON b.id=l.batch
              WHERE l.id=? AND b.org=? AND b.actor=?""",(key,s['org'],s['actor'])).fetchone()
         if not row:raise HTTPException(404,'未找到该项')
-        if row['state']!='待上传':return dict(row)
+        if row['state']!='待上传' and not row['retryable']:return dict(row)
         meta.update(event_meta(json.loads(row['event_meta'])))
         c.execute('SAVEPOINT ingest')
         try:
@@ -105,7 +114,9 @@ def process(core,s,key,data,meta=None,create=False):
             if row['code']:
                 lookup=core.providers.get('patient.resolve.v1')
                 if not lookup:raise HTTPException(409,'未启用患者模块')
-                pid=lookup(c,s,row['code'],row['name'],meta.get('sex','未知'),create)
+                try:pid=lookup(c,s,row['code'],row['name'],meta.get('sex','未知'),create)
+                except HTTPException as e:
+                    if create or e.detail!='院内编号未登记':raise
             if meta.get('system') and meta.get('object'):
                 meta['origin']=origin(meta)
             if meta.get('number'):
@@ -121,22 +132,22 @@ def process(core,s,key,data,meta=None,create=False):
             old=c.execute('SELECT id,patient_id FROM materials WHERE org=? AND actor=? AND digest=?',
                           (s['org'],s['actor'],digest)).fetchone()
             if old:
-                if pid!=old['patient_id']:raise HTTPException(409,'相同文件归属不同')
+                if (pid or row['code']) and pid!=old['patient_id']:raise HTTPException(409,'相同文件归属不同')
                 mid,state=old['id'],'已跳过'
             else:
-                meta.update(path=path,kind=row['kind'],day=row['day'],batch=row['batch'],code=row['code'])
+                meta.update(path=path,index_name=row['name'],kind=row['kind'],day=row['day'],batch=row['batch'],code=row['code'])
                 mid=c.execute("""INSERT INTO materials(org,actor,patient_id,filename,size,digest,original,evidence)
                    VALUES(?,?,?,?,?,?,?,?)""",(s['org'],s['actor'],pid,PurePosixPath(path).name,len(data),digest,data,
                    json.dumps(meta,ensure_ascii=False,default=str))).lastrowid
                 state='已导入'
                 core.audit(c,s,'materials.ingest',mid)
-            c.execute('UPDATE batch_lines SET state=?,material=? WHERE id=?',(state,mid,key))
+            c.execute("UPDATE batch_lines SET state=?,material=?,issue='',retryable=0 WHERE id=?",(state,mid,key))
         except Exception as exc:
             c.execute('ROLLBACK TO ingest')
             issue=exc.detail if isinstance(exc,HTTPException) else '文件损坏或内容不符合格式'
-            c.execute("UPDATE batch_lines SET state='异常',issue=? WHERE id=?",(issue,key))
+            c.execute("UPDATE batch_lines SET state='异常',issue=?,retryable=1 WHERE id=?",(issue,key))
             core.audit(c,s,'materials.reject',key)
-        return dict(c.execute('SELECT * FROM batch_lines WHERE id=?',(key,)).fetchone())
+        return dict(c.execute('SELECT l.*,m.file_no FROM batch_lines l LEFT JOIN materials m ON m.id=l.material WHERE l.id=?',(key,)).fetchone())
 
 def index_rows(raw):
     try:
@@ -164,6 +175,8 @@ def index_rows(raw):
 class Plan(BaseModel):
     paths:list[str]=Field(min_length=1,max_length=1000)
     index:list[dict]=Field(default_factory=list,max_length=5000)
+    source:str=Field(default='',max_length=80)
+    parent:int|None=None
     confirm:bool=False
     name:str=Field(default='文件批次',max_length=120)
 
@@ -175,10 +188,10 @@ def attach(router,core):
         row=c.execute('SELECT * FROM materials WHERE id=? AND org=?',(key,s['org'])).fetchone()
         if not row or (row['actor']!=s['actor'] and not s.get('review')):
             raise HTTPException(404,'无此原件')
-        if not row['patient_id']:raise HTTPException(409,'原件尚未关联')
+        if not row['patient_id'] and not (s.get('review') and s.get('intake')):raise HTTPException(409,'原件尚未关联')
         lookup=core.providers.get('patient.identity.v1')
         if not lookup:raise HTTPException(503,'患者模块未启用')
-        p=lookup(c,s,row['patient_id'])
+        p=lookup(c,s,row['patient_id']) if row['patient_id'] else {}
         if sha256(row['original']).hexdigest()!=row['digest']:raise HTTPException(409,'原件摘要异常')
         return dict(**dict(row),person=p,meta=json.loads(row['evidence']),mime=mime(row['filename']))
     core.providers['materials.source.v1']=source
@@ -220,7 +233,11 @@ def attach(router,core):
         for d in body.index:idx[str(d.get('path',''))].append(d)
         counts=Counter(body.paths)
         with core.connect() as c:
-            batch=begin(c,s,body.name) if body.confirm else None
+            if body.parent is not None and not c.execute('SELECT 1 FROM batches WHERE id=? AND org=? AND actor=?',
+                    (body.parent,s['org'],s['actor'])).fetchone():
+                raise HTTPException(404,'未找到原批次')
+            batch=begin(c,s,body.name.strip() or '文件批次') if body.confirm else None
+            if batch:c.execute('UPDATE batches SET source=?,parent=? WHERE id=?',(body.source.strip(),body.parent,batch))
             out=[]
             for path in list(counts)+[k for k in idx if k not in counts]:
                 rows=idx[path]
@@ -240,18 +257,18 @@ def attach(router,core):
                 elif PurePosixPath(path).suffix.lower() not in TYPES:issue='不支持此格式'
                 elif body.index and not rows:issue='文件未列入索引'
                 elif d.get('org') and d['org']!=s['org']:issue='医院编码不符'
-                elif rows and not code:issue='缺院内编号'
                 elif code:
                     try:
                         if not core.providers.get('patient.resolve.v1'):raise HTTPException(409,'患者模块未启用')
                         core.providers['patient.resolve.v1'](c,s,code,name)
-                    except HTTPException as e:issue=e.detail
+                    except HTTPException as e:
+                        if e.detail!='院内编号未登记':issue=e.detail
                 key=line(c,batch,path,code,name,str(d.get('kind','')),str(d.get('day','')),issue) if batch else None
                 if key and not issue:
                     c.execute('UPDATE batch_lines SET event_meta=? WHERE id=?',(json.dumps(event_meta(d),ensure_ascii=False),key))
                 out.append(dict(id=key,path=path,code=code,name=name,issue=issue,state='异常' if issue else '待上传'))
             if batch:core.audit(c,s,'batch.create',batch)
-            return dict(id=batch,items=out)
+            return dict(id=batch,items=out,batch_no=c.execute('SELECT batch_no FROM batches WHERE id=?',(batch,)).fetchone()[0] if batch else None)
 
     @router.put('/batches/lines/{key}')
     async def put(key:int,request:Request,s=access):

@@ -1,0 +1,28 @@
+[
+  {
+    "system": "PATH",
+    "issuer": "H01",
+    "type": "患者号",
+    "number": "PATH000003",
+    "object": "G2612280007-013",
+    "version": 1,
+    "kind": "病理",
+    "title": "活检病理报告 S02",
+    "encounter": "G2612280007V1",
+    "stage": "诊断",
+    "file": "G2612280007-013.txt",
+    "when": "2025-03-31 09:00",
+    "signed": "2025-04-09 11:00",
+    "available": "2025-04-09 11:30",
+    "parent": "EG2612280007",
+    "sample": "G2612280007S02",
+    "targets": [
+      "B"
+    ],
+    "request": "G2612280007P",
+    "collection": "G2612280007P2",
+    "slide": "G2612280007S02-01",
+    "label": "鳞癌",
+    "digest": "38753fa26fabae35bf00fa2fb26e912671d95af2a856fe42f32512019318f144"
+  }
+]

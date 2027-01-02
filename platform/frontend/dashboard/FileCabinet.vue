@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NavLink from './NavLink.vue'
 import {computed,ref,watch,nextTick,onDeactivated,onBeforeUnmount} from 'vue'
 import {theme,duration,type ArchiveFile} from './archive'
 import FileDrawer from './FileDrawer.vue'
@@ -61,7 +62,7 @@ onBeforeUnmount(reset)
 </div>
 </div>
 <dialog ref="scene" class="cabinet-scene" :aria-label="label" @cancel.prevent="back" @click.self="back">
-<button class="cabinet-return" @click="back" type="button">←　返回档案柜</button>
+<NavLink class="cabinet-return" @click="back" type="button">返回档案柜</NavLink>
 <FileDrawer :linked="linked" @read="(file,source)=>emit('read',file,source)" v-if="files.length" ref="drawer" :label="label" :tone="col" :owner="owner" :files="files" @select="emit('select',$event)" @release="emit('release')">
 <template v-if="$slots.preview" #preview="slot"><slot name="preview" :file="slot.file"/></template>
 <template #actions="{file}"><slot name="actions" :file="file"/></template>

@@ -1,9 +1,12 @@
 """Local-only Chinese retrieval. Model output can rank prompts but cannot execute queries."""
-import hashlib,threading
+import hashlib,threading,os
 from pathlib import Path
 from functools import lru_cache
 
 ROOT=Path(__file__).resolve().parents[2]/'.runtime/bge-zh'
+shared=Path(os.getenv('LOCALAPPDATA') or Path.home()/'.cache')/'ECFL'/'models'/'bge-zh'
+if shared.is_dir() and not ROOT.is_dir():
+    ROOT=shared
 FILES={'onnx/model_quantized.onnx':'15b717c382bcb518ba457b93ea6850ede7f4f1cd8937454aa06972366cd19bcc',
        'tokenizer.json':'48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26'}
 MODEL='BGE-small-zh-v1.5 · INT8'

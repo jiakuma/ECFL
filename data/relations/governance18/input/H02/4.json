@@ -1,0 +1,29 @@
+[
+  {
+    "system": "PATH",
+    "issuer": "H02",
+    "type": "患者号",
+    "number": "PATH000006",
+    "object": "G2612280017-013",
+    "version": 3,
+    "kind": "病理",
+    "title": "病理更正报告 S02",
+    "encounter": "G2612280017V1",
+    "stage": "诊断",
+    "file": "G2612280017-014.txt",
+    "when": "2025-02-05 09:00",
+    "signed": "2025-02-14 11:00",
+    "available": "2025-02-16 09:00",
+    "parent": "EG2612280017",
+    "sample": "G2612280017S02",
+    "targets": [
+      "B"
+    ],
+    "request": "G2612280017P",
+    "collection": "G2612280017P2",
+    "slide": "G2612280017S02-01",
+    "label": "高级别上皮内瘤变",
+    "withdraw": true,
+    "digest": "cda0cce7ea9ec5e7e78b72ce013e4db37dd75e624b56875e809ee3eb678c0936"
+  }
+]

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NavLink from '../../frontend/dashboard/NavLink.vue'
 import Icon from '../../frontend/Symbol.vue'
 import {ref,computed,onActivated,onDeactivated,onBeforeUnmount,watch} from 'vue'
 import {api,type Session} from '../../frontend/api'
@@ -90,7 +91,7 @@ onBeforeUnmount(clear);onDeactivated(clear)
 </script>
 <template>
 <section v-if="active" class="studyDesk">
-<div class="row studyTools"><img alt="" class="pageArt" src="/studio/G08.webp"><button :class="{chosen:!filter}" @click="filter=''">全部检查 {{studies.length}}</button><button v-for="k in kinds" :class="{chosen:filter===k}" @click="filter=k">{{k}}</button><span class="grow"/><button v-if="session.orgs.IDC&&switchSpace" @click="switchSpace('IDC')">公开 CT 阅片 · 数字病理 ↗</button><button @click="load()">刷新</button></div>
+<div class="row studyTools"><img alt="" class="pageArt" src="/studio/G08.webp"><button :class="{chosen:!filter}" @click="filter=''">全部检查 {{studies.length}}</button><button v-for="k in kinds" :class="{chosen:filter===k}" @click="filter=k">{{k}}</button><span class="grow"/><NavLink v-if="session.orgs.IDC&&switchSpace" @click="switchSpace('IDC')">公开 CT 阅片 · 数字病理</NavLink><button @click="load()">刷新</button></div>
 <p v-if="error" role="alert">{{error}}</p>
 <div v-if="studies.length" class="row studySearch"><input type="search" v-model="query" aria-label="查找检查" placeholder="检查号、日期或报告标题"><small>{{listed.length}} 项检查</small><button v-if="filter||query" @click="filter=query=''">清除筛选</button></div>
 <p v-if="studies.length&&!listed.length">没有符合条件的检查</p>
@@ -105,7 +106,7 @@ onBeforeUnmount(clear);onDeactivated(clear)
 <Teleport to="body">
 <Volume v-if="advanced&&current" :ctx="ctx" :title="patient.name+' · '+date(current.study).slice(0,10)" :source="source(current)" @exit="advanced=false"/>
 <div class="viewer" v-else-if="current" role="dialog" aria-label="影像阅片" aria-modal="true">
-<div class="bar"><button @click="back">‹ 返回</button><b>{{patient.name}}</b><span>{{patient.code}}</span><span class="grow"/><small>合成影像 · 仅供演示</small>
+<div class="bar"><NavLink @click="back">返回</NavLink><b>{{patient.name}}</b><span>{{patient.code}}</span><span class="grow"/><small>合成影像 · 仅供演示</small>
 <template v-if="panes.length===2"><button :class="{lit:linked}" :aria-pressed="linked" @click="linked=!linked;sync(current)">按比例联动</button><small v-if="linked">仅同步层序，未做配准</small><button @click="panes.reverse();side=1-side">交换左右</button><button @click="linked=false;panes=[origin!];side=0;info=true;seriesBar=true">退出对照</button></template>
 <button v-if="panes.length===1&&current.study.kind==='CT'&&frames(current).length>1" class="lit" @click="advanced=true">MPR / 3D</button>
 <button @click="seriesBar=!seriesBar">序列</button><button @click="info=!info">报告</button></div>
@@ -129,7 +130,7 @@ onBeforeUnmount(clear);onDeactivated(clear)
 <aside class="report" v-if="info"><button @click="info=false">收起 ›</button><h4>{{date(current.study)}}</h4>
 <p v-if="!current.study.reports.length">暂无关联报告</p>
 <div v-for="r in current.study.reports"><h3>{{r.title}}</h3><p>{{r.text}}</p></div>
-<button v-if="current.study.reports.length" @click="report=current.study;modal?.showModal()">查看报告原件 ↗</button></aside>
+<NavLink v-if="current.study.reports.length" @click="report=current.study;modal?.showModal()">查看报告原件</NavLink></aside>
 </div></div>
 <dialog ref="modal"><button @click="modal?.close();report=undefined">关闭</button>
 <template v-if="report"><div class="doc" v-for="r in report.reports"><Media :ctx="ctx" :path="path(r)+'?report=true'" label="检查报告"/></div></template></dialog>

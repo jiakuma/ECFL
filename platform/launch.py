@@ -9,7 +9,7 @@ import sys
 import tarfile
 import tempfile
 from pathlib import Path
-from assemble import assemble
+from assemble import DIST, assemble
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME = ROOT / '.runtime'
@@ -48,7 +48,7 @@ if __name__=='__main__':
     parser.add_argument('--port',type=int,default=8773)
     args=parser.parse_args()
     os.environ.update(ECFL_DB=str(DB), ECFL_SEED='0', ECFL_CLINICAL_DEMO='1')
-    if args.build or not (ROOT/'dist/modules.json').exists():
+    if args.build or not (DIST/'modules.json').exists():
         assemble(MODULES)
     if not DB.exists():
         initialize()

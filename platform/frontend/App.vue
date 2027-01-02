@@ -16,7 +16,7 @@ provide('patient.tabs.v1',patientTabs)
 const session=shallowRef<Session>()
 const users=ref<Record<string,string>>({})
 const busy=ref(true), error=ref(''), current=ref(0)
-const tabs=computed(()=>[...workspaces.filter(w=>w.org===session.value?.org).map(w=>({...w,id:w.org})),...installed.filter(m=>m.id!=='overview'||session.value?.org!=='IDC').filter(m=>session.value?.actor==='yu'?['projects','cohorts','datasets','assistant'].includes(m.id):session.value?.review?m.id==='governance':m.id!=='governance')])
+const tabs=computed(()=>[...workspaces.filter(w=>w.org===session.value?.org).map(w=>({...w,id:w.org})),...installed.filter(m=>m.id!=='overview'||session.value?.org!=='IDC').filter(m=>session.value?.actor==='yu'?['projects','cohorts','datasets','assistant'].includes(m.id):session.value?.review?m.id==='governance':true)])
 async function sample(org:string){
   if(!session.value)await refresh('login?actor=chen')
   if(session.value?.orgs[org])await refresh('switch?org='+org)
@@ -26,7 +26,7 @@ const roles:Record<string,string>={chen:'患者与资料',lin:'甲医院 · 只�
 const compact=ref(localStorage.getItem('ecfl.navigation')==='compact')
 const jump=ref<HTMLDialogElement>(),filter=ref(''),focus=ref(0)
 const research=['projects','cohorts','datasets','assistant']
-const groups=computed(()=>session.value?.admin?[]:['','临床资料','科研工作','管理'].map((name,i)=>({name,entries:tabs.value.map((m,n)=>({...m,n})).filter(m=>(m.id==='overview'?0:research.includes(m.id)?2:m.id==='governance'?3:1)===i)})).filter(g=>g.entries.length))
+const groups=computed(()=>session.value?.admin?[]:['','临床资料','科研工作','管理'].map((name,i)=>({name,entries:tabs.value.map((m,n)=>({...m,n})).filter(m=>(m.id==='overview'?0:research.includes(m.id)?2:1)===i)})).filter(g=>g.entries.length))
 const matches=computed(()=>tabs.value.map((m,n)=>({...m,n})).filter(m=>m.label.includes(filter.value.trim())))
 const navCodes:Record<string,number>={overview:1,patients:2,materials:3,governance:5,registry:6,projects:7,cohorts:8,datasets:9,assistant:10,admin:11,IDC:13}
 const moduleArt:Record<string,string>={overview:'G09',patients:'H01',materials:'H05',governance:'G03',registry:'H02',projects:'G07',cohorts:'G09',datasets:'K04',assistant:'K03'}
@@ -39,6 +39,8 @@ function toggle(){compact.value=!compact.value;localStorage.setItem('ecfl.naviga
 function locate(){
  if(matchMedia('(max-width: 1020px)').matches)document.querySelector('.modnav [aria-current]')?.scrollIntoView({inline:'nearest',block:'nearest'})
 }
+const governanceOpen=ref(true)
+watch([active,session],()=>{governanceOpen.value=true})
 function go(n:number){
  jump.value?.close()
  if(n!==current.value&&!canLeave())return
@@ -46,9 +48,19 @@ function go(n:number){
  nextTick(()=>{window.scrollTo(0,0);locate();document.querySelector<HTMLElement>('#main')?.focus({preventScroll:true})})
 }
 provide('desktop.shortcuts',computed(()=>{
- return tabs.value.flatMap((m,n)=>['materials','registry','assistant'].includes(m.id)
+ return tabs.value.flatMap((m,n)=>['materials','governance','registry','assistant'].includes(m.id)
    ? [{label:m.label,art:moduleArt[m.id],open:()=>go(n)}] : [])
 }))
+let incomingBatch:number|undefined
+provide('intake.navigation',{
+ open(module:string,batch?:number){
+  const index=tabs.value.findIndex(t=>t.id===module)
+  if(index<0)return
+  go(index)
+  if(current.value===index)incomingBatch=batch
+ },
+ take(){const id=incomingBatch;incomingBatch=undefined;return id}
+})
 let overviewPatient:number|undefined
 provide('overview.patient',{
   open(id:number){
@@ -88,7 +100,7 @@ async function refresh(action=''){
     if(org)org.value=session.value.org
     return
   }
-  destination=undefined;overviewPatient=undefined
+  destination=undefined;overviewPatient=undefined;incomingBatch=undefined
   const t=++turn
   busy.value=true;current.value=0;error.value='';session.value=undefined
   try{
@@ -128,26 +140,33 @@ onUnmounted(()=>{window.removeEventListener('expired',expired);window.removeEven
 <a class="skip" href="#main">跳至正文</a>
 <aside class="modnav">
 <div class="wordmark"><img class="brandIcon" alt="" src="/studio/D01.svg"><span>ECFL</span></div>
+<div class="railScroll">
 <nav aria-label="工作区">
 <template v-for="g in groups" :key="g.name">
 <div v-if="g.name" class="navGroup">{{g.name}}</div>
-<button v-for="m in g.entries" :key="m.id" :title="m.label" :aria-label="m.label" :aria-current="m.n===current?'page':undefined" @click="go(m.n)"><img class="navSymbol" alt="" :src="navImage(m.id,m.n===current)"><Icon :name="m.id"/><span>{{m.label}}</span></button>
+<template v-for="m in g.entries" :key="m.id">
+<button :title="m.label" :aria-expanded="m.id==='governance'?m.n===current&&governanceOpen:undefined" :aria-controls="m.id==='governance'?'governanceMenu':undefined" :aria-label="m.label" :aria-current="m.n===current?'page':undefined" @click="m.id==='governance'&&m.n===current?governanceOpen=!governanceOpen:go(m.n)"><img class="navSymbol" alt="" :src="navImage(m.id,m.n===current)"><Icon :name="m.id"/><span>{{m.label}}</span><span v-if="m.id==='governance'" class="govArrow" aria-hidden="true"></span></button>
+<div v-if="m.id==='governance'" v-show="m.n===current&&governanceOpen" id="governanceMenu" role="group" aria-label="数据治理流程"></div>
+</template>
 </template>
 <button v-if="session.admin" aria-current="page" title="操作审计"><img class="navSymbol" alt="" :src="navImage('admin',true)"><Icon name="admin"/><span>操作审计</span></button>
 </nav>
-<svg class="navArt" viewBox="0 0 200 160" fill="none" aria-hidden="true"><path v-for="i in 26" :d="'M-5 '+(104+i*2)+' C55 '+(96-i*3)+' 132 '+(18+i*6)+' 205 '+(5+i*1.9)" stroke="currentColor" stroke-width=".8"/></svg>
-<button class="fold" @click="toggle" :aria-label="compact?'展开导航':'收起导航'"><Icon name="panel"/><span>收起导航</span></button>
+<footer class="railFooter" aria-label="平台与账号">
+<div class="railProduct" title="食管癌专病平台 · 仿真环境"><strong>食管癌专病平台</strong><span class="env">仿真环境</span></div>
+<div class="railActions">
+<button v-if="!session.admin" class="findMod" @click="openJump" title="切换模块" aria-label="切换模块"><Icon name="search"/><span>切换模块</span></button>
+<button class="fold" @click="toggle" :title="compact?'展开导航':'收起导航'" :aria-label="compact?'展开导航':'收起导航'"><Icon name="panel"/></button>
+</div>
+<label class="org" :title="session.orgs[session.org]"><Icon name="building"/><span>{{session.orgs[session.org]}}</span><select aria-label="机构" :value="session.org" @change="refresh('switch?org='+($event.target as HTMLSelectElement).value)">
+<option v-for="(label,id) in session.orgs" :value="id">{{label}}</option></select></label>
+<div class="railUser">
+<div class="identity" :title="session.name" :aria-label="session.name"><i aria-hidden="true">{{session.name.slice(0,1)}}</i><span>{{session.name}}</span></div>
+<button class="leave" @click="refresh('logout')" aria-label="退出" title="退出"><Icon name="exit"/></button>
+</div>
+</footer>
+</div>
 </aside>
 <div class="deskBody">
-<div class="topbar">
-<b class="mobileMark"><img class="brandIcon" alt="" src="/studio/D01.svg"></b>
-<strong class="product">食管癌专病平台</strong><span class="env">仿真环境</span>
-<span class="grow"/>
-<button v-if="!session.admin" class="findMod" @click="openJump" title="切换模块" aria-label="切换模块"><Icon name="search"/><span>切换模块</span></button>
-<label class="org"><Icon name="building"/><select aria-label="机构" :value="session.org" @change="refresh('switch?org='+($event.target as HTMLSelectElement).value)">
-<option v-for="(label,id) in session.orgs" :value="id">{{label}}</option></select></label>
-<span class="identity"><i aria-hidden="true">{{session.name.slice(0,1)}}</i>{{session.name}}</span><button class="leave" @click="refresh('logout')" aria-label="退出" title="退出"><Icon name="exit"/></button>
-</div>
 <main id="main" tabindex="-1">
 <Audit v-if="session.admin" :session="session" :key="session.org"/>
 <component v-else-if="tabs[current]" :is="tabs[current].view" :key="session.actor+session.org+active" :session="session"/>
@@ -159,3 +178,73 @@ onUnmounted(()=>{window.removeEventListener('expired',expired);window.removeEven
 <p v-if="!matches.length">未找到可用模块</p><small>↑ ↓ 选择　Enter 打开　Esc 关闭</small></section>
 </dialog>
 </div></template>
+
+<style>
+#app .modnav .govArrow{flex:none;margin-left:auto;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin-right:3px}
+#app .modnav{scrollbar-width:thin}
+#app .modnav nav>button{position:relative}
+#app .modnav nav>button .govArrow{position:absolute;right:10px}
+#app .compact .modnav nav>button .govArrow{display:none}
+@media(min-width:1021px) and (max-width:1320px){
+ #app .modnav nav>button{padding-inline:9px;gap:8px;font-size:14px}
+ #app .modnav nav>button .govArrow{right:6px}
+}
+#app .modnav [aria-expanded=true] .govArrow{transform:rotate(45deg)}
+#app .modnav #governanceMenu{margin:3px 10px 7px 18px}
+#app .modnav #governanceMenu button{font-size:14px;padding:8px 12px;margin:2px 0;width:100%;border-radius:7px;line-height:20px}
+#app .modnav #governanceMenu button[aria-current]{background:#e6f6f1;color:#076f65}
+#app .modnav #governanceMenu b{display:none}
+#app .compact .modnav #governanceMenu{margin:3px 8px 6px;padding:0;border:none}
+#app .compact .modnav #governanceMenu button{padding:7px 0}
+#app .compact .modnav #governanceMenu b{display:block;font-size:12px;font-weight:inherit}
+@media(max-width:1020px){#app .modnav #governanceMenu{display:flex;margin:0;padding:0}}
+
+#app .deskBody{--bar:0px}
+#app .modnav .railFooter{flex:none;padding:10px 12px 12px;border-top:1px solid #dfe7f1;background:#f7faff;color:#344d6b;font-size:14px;display:grid;gap:5px}
+#app .railFooter :is(.railProduct,.railActions,.org,.railUser){display:flex;align-items:center;gap:5px;min-width:0}
+#app .railFooter .railProduct{justify-content:space-between;flex-wrap:wrap;color:#193657;font-size:13px;padding:2px 1px 6px}
+#app .railFooter .env{padding:2px 5px;font-size:11px}
+#app .modnav .railFooter button{margin:0;border:0;border-radius:7px;padding:7px;width:auto;gap:8px;font-size:14px;justify-content:center;background:transparent}
+#app .modnav .railFooter button:hover,#app .railFooter .org:hover{background:#e6eefc;color:#235fc2}
+#app .modnav .railFooter :focus-visible,#app .railFooter .org:focus-within{outline:2px solid #3474dc;outline-offset:-2px}
+#app .modnav .railFooter svg{width:18px;height:18px;color:inherit;flex:none}
+#app .modnav .railFooter .findMod{flex:1;justify-content:flex-start}
+#app .railFooter .fold,#app .railFooter .leave{margin-left:auto}
+#app .railFooter .org{position:relative;border:0;border-radius:7px;padding:7px 5px 7px 7px}
+#app .railFooter .org span{flex:1;line-height:1.45;text-wrap:balance;overflow-wrap:anywhere}
+#app .railFooter .org::after{content:"";flex:none;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 3px 3px}
+#app .railFooter .org select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#app .compact .railFooter .org::after{display:none}
+#app .railFooter .railUser{justify-content:space-between;padding-top:5px;border-top:1px solid #e2eaf3}
+#app .railFooter .identity{gap:7px;min-width:0}
+#app .railFooter .identity span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .railFooter .identity i{flex:none}
+@media(min-width:1021px){
+ #app .modnav{overflow:hidden}
+ #app .modnav .wordmark{flex:none}
+ #app .modnav .railScroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c5d3e4 transparent;overscroll-behavior:contain;scroll-snap-type:y mandatory}
+ #app .railScroll>nav{display:flow-root;box-sizing:border-box;min-height:100%;padding-bottom:8px;scroll-snap-align:start}
+ #app .railScroll>.railFooter{scroll-snap-align:end}
+ #app .compact .railFooter{padding:8px;justify-items:center}
+ #app .compact .railProduct strong{display:none}
+ #app .compact .railProduct .env{display:block;font-size:10px;padding:2px 3px}
+ #app .compact .railFooter :is(.railActions,.railUser){flex-direction:column;gap:3px}
+ #app .compact .railFooter .org{width:34px;height:34px;justify-content:center;padding:0}
+}
+@media(min-width:1021px) and (max-width:1200px){
+ #app .modnav .railFooter{padding:8px 6px}
+ #app .railFooter .railProduct{justify-content:center;gap:3px}
+ #app .railFooter .org{font-size:13px;padding-inline:1px;gap:3px}
+ #app .modnav .railFooter .org svg{width:16px}
+ #app .railFooter .org::after{margin-inline:1px}
+ #app .modnav .railFooter button,#app .railFooter .org select{font-size:13px}
+ #app .modnav .railFooter button{gap:5px;padding:6px}
+}
+@media(max-width:1020px){
+ #app .desk{padding-top:0}
+ #app .modnav .railFooter{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 12px}
+ #app .railFooter .org{max-width:195px}
+ #app .railFooter .railUser{padding:0;border:0}
+ #app .railFooter .org svg,#app .railFooter .leave svg,#app .railFooter .findMod svg{display:block}
+}
+</style>

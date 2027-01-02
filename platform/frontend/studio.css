@@ -1,11 +1,10 @@
-﻿/* Desktop artwork is decorative. Preserve the original clinical viewer surfaces. */
+/* Desktop artwork is decorative. Preserve the original clinical viewer surfaces. */
 .pageArt,.metricArt,.navSymbol,.roleArt,.accessLock,.constellation,.quickLinks,.patientTabs button svg,.busyArt,.startup img,.timelineArt{display:none}
 .brandIcon{width:30px;height:30px}
 .appTile{width:32px;height:32px}
 @media(min-width:1021px){
 #app{--ink:#172e50;--muted:#566981;--line:#dce5f1;--wash:#edf3ff;--tea:#265cce;--shadow:0 4px 16px #21396908,0 1px 3px #273d6506}
 #app .desk{background:#f3f6fc}
-#app .topbar{background:#fff;border-bottom:1px solid #e3eaf4}
 #app .identity i{color:#215bcb;background:#e4eeff}
 #app .findMod{background:#f6f8fc;border-color:#e0e7f1;padding:6px 10px}
 #app .modnav{background:linear-gradient(#fff 55%,#f1f6ff);color:#465974;border-right:1px solid var(--line)}
@@ -20,7 +19,6 @@
 .navSymbol{display:block;width:23px;height:23px;flex:none}
 #app .compact .modnav nav button{justify-content:center}
 #app .modnav .fold svg{color:#52668a}
-#app .navArt{color:#78a8f0;opacity:.35;max-height:145px}
 #app .modnav .fold{border-top:1px solid #dee8f6;border-radius:0;color:#526580}
 #app button.primary:not(:disabled){background:linear-gradient(110deg,#3564df,#265bcf);box-shadow:0 3px 8px #2959c125;color:white;border-radius:8px}
 #app button.primary:not(:disabled):hover{background:#1848bb;color:white}

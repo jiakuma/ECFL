@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NavLink from '../../frontend/dashboard/NavLink.vue'
 import Icon from '../../frontend/Symbol.vue'
 import {ref,onMounted,onUnmounted,nextTick,watch,computed} from 'vue'
 import {canLeave,protect} from '../../frontend/leave'
@@ -110,7 +111,7 @@ async function save(){
 <div class="row pager" v-if="!loading"><small>共 {{total}} 位患者</small><span class="grow"/><button aria-label="上一页" :disabled="page<=1" @click="page--;load()">‹</button>{{page}} / {{Math.max(1,Math.ceil(total/10))}}<button aria-label="下一页" :disabled="page*10>=total" @click="page++;load()">›</button></div>
 </template></div></section>
 <section v-else class="patientPage" :class="{dossier:tab==='base'}">
-<div class="row patientBand"><button @click="back">‹　患者</button><h1>{{selected.name}}</h1><small class="patientCode">{{selected.code}}</small><span class="grow"/><button v-if="session.write" class="primary" @click="edit">编辑资料</button></div>
+<div class="row patientBand"><NavLink @click="back">患者</NavLink><h1>{{selected.name}}</h1><small class="patientCode">{{selected.code}}</small><span class="grow"/><button v-if="session.write" class="primary" @click="edit">编辑资料</button></div>
 <nav v-if="tabs.length" class="row patientTabs"><button v-for="t in tabs" :class="{on:tab===t.id}" @click="switchTab(t.id)"><Icon :name="t.id==='course'?'materials':'scan'"/>{{t.label}}</button><button :class="{on:tab==='base'}" @click="switchTab('base')"><Icon name="file"/>基本资料</button><span class="grow"/><small>{{selected.sex}}　{{age(selected.born)}}</small></nav>
 <template v-if="tab==='base'">
 <div class="facts"><h2>基本信息</h2>

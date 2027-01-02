@@ -43,7 +43,7 @@ def links_schema(c):
     c.execute("CREATE INDEX registry_links_scope ON registry_links(org,pid,revision)")
 
 def install(app,core):
-    from . import identity,catalog
+    from . import identity,catalog,course_links
     core.migrate('registry',[schema,links_schema,identity.schema])
     core.providers['registry.resolve.v1']=identity.resolve
     def service(name):
@@ -85,6 +85,7 @@ def install(app,core):
             if cutoff:
                 sources=[r for r in sources if date_value(r['available']) and date_value(r['available'])<=date_value(cutoff)]
             if full:
+                course_links.apply(s,person,sources)
                 events=build_events(c,s,person['id'],sources)
                 person=dict(person,events=events,inventory=catalog.assets(sources,events))
             for r in sources:

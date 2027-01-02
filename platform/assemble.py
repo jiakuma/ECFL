@@ -1,7 +1,11 @@
 """Build exactly the selected modules. Only trusted source directories can be selected."""
-import json, subprocess, sys, shutil, os
+import hashlib, json, subprocess, sys, shutil, os
 from pathlib import Path
 root = Path(__file__).resolve().parent
+# Separate build caches for independent checkouts and local users.
+cache = Path(os.environ.get('LOCALAPPDATA') or Path.home()/'.cache')
+checkout = hashlib.sha256(os.fsencode(root)).hexdigest()[:16]
+DIST = cache.resolve()/'ECFL'/'builds'/checkout/'dist'
 
 def assemble(names):
     imports, entries, extensions, tabs, workspaces = [], [], [], [], []
@@ -29,9 +33,11 @@ def assemble(names):
     code += "export const patientTabs:{id:string,label:string,view:import('vue').Component}[] = [" + ",".join(tabs) + "]\n"
     code += "export const workspaces:{org:string,label:string,view:import('vue').Component}[] = [" + ",".join(workspaces) + "]\n"
     (root/'frontend/installed.ts').write_text(code, 'utf8')
-    dist='dist'
-    subprocess.run([shutil.which('npm.cmd') or shutil.which('npm'), 'run', 'build','--','--outDir',dist], cwd=root, check=True)
-    (root/dist/'modules.json').write_text(json.dumps(list(dict.fromkeys(names))), 'utf8')
+    if DIST.resolve() != DIST or DIST.resolve().is_relative_to(root.parent):
+        raise RuntimeError('Invalid ECFL build directory')
+    subprocess.run([shutil.which('npm.cmd') or shutil.which('npm'), 'run', 'build','--',
+                    '--outDir',str(DIST),'--emptyOutDir'], cwd=root, check=True)
+    (DIST/'modules.json').write_text(json.dumps(list(dict.fromkeys(names))), 'utf8')
 
 if __name__ == '__main__':
     assemble(sys.argv[1:])

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NavLink from '../../frontend/dashboard/NavLink.vue'
 import ProjectAccess from '../../frontend/ProjectAccess.vue'
 import Icon from '../../frontend/Symbol.vue'
 import {ref,watch,onBeforeUnmount} from 'vue'
@@ -79,7 +80,7 @@ function describe(c:Clause){return (answer.value?.labels[c.code]||c.code)+' '+c.
 <template v-if="answer.stats"><small v-for="x in answer.stats.items.filter(x=>x.case===r.case)">统计来源 #{{x.rid}} · V{{x.revision}}　{{x.seen}}</small></template>
 </details>
 <div v-if="answer.included" class="line">
-<p class="info" v-if="saved">{{saved}} <button v-if="links?.has('cohorts')" @click="links?.open('cohorts',id,frozen)">查看冻结版本 ›</button></p>
+<p class="info" v-if="saved">{{saved}} <NavLink v-if="links?.has('cohorts')" @click="links?.open('cohorts',id,frozen)">查看冻结版本</NavLink></p>
 <template v-else><label>拟冻结队列　{{answer.rule.name}}</label>
 <label><input v-model="confirm" type="checkbox"> 已核对入排条件、时间窗和来源</label>
 <button class="primary" :disabled="!confirm" @click="run(freeze)">确认冻结队列</button>

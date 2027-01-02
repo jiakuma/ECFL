@@ -28,7 +28,11 @@ def generate(config):
     try:
         def progress(done,total):
             job.update(done=done,total=total,state='verifying' if done==total else 'busy')
-        create(pack(job['id']),progress=progress,**config)
+        if config['profile']=='course16':
+            from engine.course_links import refresh
+            job['result']=refresh()
+        else:
+            create(pack(job['id']),progress=progress,**config)
         job.update(state='done')
     except Exception as exc:
         job.update(state='error',error=str(exc))
@@ -66,7 +70,8 @@ class Handler(BaseHTTPRequestHandler):
                 file=RUNS/(folder.name+'.zip')
                 if not file.exists():
                     tmp=RUNS/('.download-'+uuid.uuid4().hex)
-                    Path(shutil.make_archive(str(tmp),'zip',folder)).replace(file)
+                    base='input' if info(folder)['profile'] in ('governance','identity') else '.'
+                    Path(shutil.make_archive(str(tmp),'zip',folder,base)).replace(file)
                 self.send_response(200)
                 self.send_header('Content-Type','application/zip')
                 self.send_header('Content-Disposition',f'attachment; filename="{file.name}"')
@@ -87,11 +92,17 @@ class Handler(BaseHTTPRequestHandler):
             cfg=json.loads(self.rfile.read(n))
             profile=cfg['profile'];count=int(cfg['count']);seed=int(cfg['seed'])
             media=int(cfg['media']);slices=int(cfg['slices']);choices=cfg['choices']
-            if profile not in ('clinical','standard','fault','scale') or not 1<=count<=(100000 if profile=='scale' else 1200):raise ValueError('人数超出范围')
+            if profile not in ('identity','course16','governance','clinical','standard','fault','scale') or not 1<=count<=(100000 if profile=='scale' else 1200):raise ValueError('人数超出范围')
+            if profile in ('identity','governance','course16'):
+                media=0
+                choices=list(ROUTES)
             if not 1<=seed<=999999 or not 0<=media<=min(count,100) or not 2<=slices<=64:raise ValueError('请检查种子或影像数量')
             if not choices or not set(choices)<=ROUTES.keys():raise ValueError('请选择诊疗路径')
             config=dict(profile=profile,count=count,seed=seed,choices=choices,media=media,slices=slices)
-            name=time.strftime('%Y%m%d-%H%M%S')+'-'+profile+'-'+uuid.uuid4().hex[:4]
+            if profile=='identity':
+                config['noise']=int(cfg.get('noise',10))
+                if not 30<=count<=48 or not 0<=config['noise']<=100:raise ValueError('身份关联需 30 至 48 人，扰动比例 0 至 100')
+            name='course16' if profile=='course16' else time.strftime('%Y%m%d-%H%M%S')+'-'+profile+'-'+uuid.uuid4().hex[:4]
             job.update(state='busy',id=name,done=0,total=count,error='')
             threading.Thread(target=generate,args=(config,),daemon=False).start()
         except Exception as exc:

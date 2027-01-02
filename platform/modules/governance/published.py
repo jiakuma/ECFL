@@ -36,7 +36,7 @@ def attach(app,core,get):
                 stage=values.get('诊疗阶段') or meta.get('stage') or '未分期',when=meta.get('when'),
                 day=values.get('报告日期') or meta.get('day'),signed=meta.get('signed'),available=meta.get('available'),
                 encounter=meta.get('encounter'),accession=meta.get('accession'),dept=meta.get('dept'),
-                media=meta.get('kind') in ('CT 切片','内镜关键帧') or src['filename'].lower().endswith('.dcm'),
+                media=(values.get('报告类型') or meta.get('kind')) in ('CT 切片','内镜关键帧') or src['filename'].lower().endswith('.dcm'),
                 dicom=meta.get('dicom') or {},code=p['code']))
         for item in out:
             if include_digest:

@@ -1,0 +1,1173 @@
+{
+  "schema": "course-16-links-v1",
+  "seed": 261234,
+  "archive": "82cfa3fc1183038de10b0699bad410af58e12ba27c145a5ea18f1b8aa1629326",
+  "records": [
+    {
+      "org": "H01",
+      "code": "SIM-261234-000001",
+      "encounter": "SIM-261234-000001-V0002",
+      "report": {
+        "event": "SIM-261234-000001-E003",
+        "accession": "21062000001003",
+        "file": "SIM-261234-000001-E003.pdf",
+        "digest": "199597bf5ccef5bfa3c070aa21799a839710f7f11d035ec52c51f1c3a8aa5924"
+      },
+      "lesions": {
+        "A": "食管中段 距门齿 29 cm 至 33.8 cm"
+      },
+      "frame": {
+        "event": "SIM-261234-000001-E003",
+        "accession": "21062000001003",
+        "file": "SIM-261234-000001-E003-scope.png",
+        "digest": "0578e8ad8e81a7a8febe17d0e0ca089ee4456759e70705395bc4960f599303b8",
+        "frame": "F01",
+        "target": "A"
+      },
+      "collectionNote": "SIM-261234-000001-S01（食管中段病灶，3 块）。",
+      "samples": [
+        {
+          "report": {
+            "event": "SIM-261234-000001-E004",
+            "accession": "21062000001004",
+            "file": "SIM-261234-000001-E004.pdf",
+            "digest": "dca788227b214f38fe70446c5c871f4ee3a98020a9fa5e60455a46b028c3dade"
+          },
+          "sample": "SIM-261234-000001-S01",
+          "site": "食管中段",
+          "collection": "SIM-261234-000001-S01-C",
+          "targets": [
+            "A"
+          ],
+          "label": "鳞癌",
+          "quote": "（食管中段，活检标本）鳞状细胞癌，所见区域呈中分化形态。标本浅表，不能据此判定最深浸润层次。",
+          "collected": "2021-06-20T11:00",
+          "signed": "2021-06-23T11:00"
+        }
+      ]
+    },
+    {
+      "org": "H01",
+      "code": "SIM-261234-000001",
+      "encounter": "SIM-261234-000001-V0392",
+      "report": {
+        "event": "SIM-261234-000001-E018",
+        "accession": "22071500001018",
+        "file": "SIM-261234-000001-E018.pdf",
+        "digest": "98f2a537bfc7aff68ac862ef520744cd4187928db31f2f37c87f65de725fba10"
+      },
+      "lesions": {
+        "A": "吻合口"
+      },
+      "frame": {
+        "event": "SIM-261234-000001-E018",
+        "accession": "22071500001018",
+        "file": "SIM-261234-000001-E018-scope.png",
+        "digest": "bada4f557e0b77a3661cc6dc3ebdd98f2348dfa334499e8c3fdc8b3570760fbc",
+        "frame": "F01",
+        "target": "A"
+      },
+      "collectionNote": "SIM-261234-000001-S03（吻合口，2 块）。",
+      "samples": [
+        {
+          "report": {
+            "event": "SIM-261234-000001-E019",
+            "accession": "22071500001019",
+            "file": "SIM-261234-000001-E019.pdf",
+            "digest": "52f335196264e0c071b18fd549025fe36bd38efbdacf598f1b717fb8ea2f9e98"
+          },
+          "sample": "SIM-261234-000001-S03",
+          "site": "吻合口",
+          "collection": "SIM-261234-000001-S03-C",
+          "targets": [
+            "A"
+          ],
+          "label": "鳞癌",
+          "quote": "（吻合口，活检标本）见浸润性鳞状细胞癌，结合既往手术史及取材部位，符合局部复发。",
+          "collected": "2022-07-15T11:00",
+          "signed": "2022-07-18T11:00"
+        }
+      ]
+    },
+    {
+      "org": "H02",
+      "code": "SIM-261234-000002",
+      "encounter": "SIM-261234-000002-V0001",
+      "report": {
+        "event": "SIM-261234-000002-E003",
+        "accession": "21031600002003",
+        "file": "SIM-261234-000002-E003.pdf",
+        "digest": "200f22f23c68231a95459f5f17e5f2f8b6cfef2f4f5b66111fd8eeb78fbcb829"
+      },
+      "lesions": {
+        "A": "食管中段 距门齿 27 cm 至 29.1 cm"
+      },
+      "frame": {
+        "event": "SIM-261234-000002-E003",
+        "accession": "21031600002003",
+        "file": "SIM-261234-000002-E003-scope.png",
+        "digest": "8c080e05c2c364f8c22d968a5db472259235ed802e8ad2ec2bab52671fffde55",
+        "frame": "F01",
+        "target": "A"
+      },
+      "collectionNote": "SIM-261234-000002-S01（食管中段病灶，3 块）。",
+      "samples": [
+        {
+          "report": {
+            "event": "SIM-261234-000002-E004",
+            "accession": "21031600002004",
+            "file": "SIM-261234-000002-E004.pdf",
+            "digest": "0b5d1481b4cd052866c460b14e3cfc09e95171198a4dcf537e0781e2212742f5"
+          },
+          "sample": "SIM-261234-000002-S01",
+          "site": "食管中段",
+          "collection": "SIM-261234-000002-S01-C",
+          "targets": [
+            "A"
+          ],
+          "label": "",
+          "quote": "（食管中段，活检标本）鳞状上皮碎片伴挤压变形，组织量少，无法可靠判断异型程度。",
+          "collected": "2021-03-16T11:00",
+          "signed": "2021-03-19T11:00"
+        }
+      ]
+    },
+    {
+      "org": "H02",
+      "code": "SIM-261234-000002",
+      "encounter": "SIM-261234-000002-V0016",
+      "report": {
+        "event": "SIM-261234-000002-E005",
+        "accession": "21033100002005",
+        "file": "SIM-261234-000002-E005.pdf",
+        "digest": "0477b0be54354d4cb17fd21da47a2ef7a1217d6d818d1f08ed6c3fa4975f748f"
+      },
+      "lesions": {
+        "A": "食管中段 距门齿 27 cm 至 29.1 cm"
+      },
+      "frame": {
+        "event": "SIM-261234-000002-E005",
+        "accession": "21033100002005",
+        "file": "SIM-261234-000002-E005-scope.png",
+        "digest": "d29e54e9c80fa6606555f41371ab98bf30f0037fe21b6bb45b2b2b4b5d71f704",
+        "frame": "F01",
+        "target": "A"
+      },
+      "collectionNote": "SIM-261234-000002-S02（食管中段病灶，4 块）；SIM-261234-000002-S03（食管中段病灶旁，2 块）。",
+      "samples": [
+        {
+          "report": {
+            "event": "SIM-261234-000002-E006",
+            "accession": "21033100002006",
+            "file": "SIM-261234-000002-E006.pdf",
+            "digest": "e092e112e555ba16eb30d546c1debcbc0cfef166fa68f2ac0a48167cba6d9f52"
+          },
+          "sample": "SIM-261234-000002-S02",
+          "site": "食管中段",
+          "collection": "SIM-261234-000002-S02-C",
+          "targets": [
+            "A"
+          ],
+          "label": "高级别上皮内瘤变",
+          "quote": "（食管中段，活检标本）鳞状上皮高级别上皮内瘤变。本次切片未见明确间质浸润。",
+          "collected": "2021-03-31T11:00",
+          "signed": "2021-04-03T11:00"
+        },
+        {
+          "report": {
+            "event": "SIM-261234-000002-E007",
+            "accession": "21033100002007",
+            "file": "SIM-261234-000002-E007.pdf",
+            "digest": "c1e84f5585f022d0d65a071f19ca71ed27db950a850b0ae14072345ec7efaa78"
+          },
+          "sample": "SIM-261234-000002-S03",
+          "site": "食管中段病灶旁",
+          "collection": "SIM-261234-000002-S03-C",
+          "targets": [],
+          "label": "",
+          "quote": "（食管中段病灶旁，活检标本）病灶旁鳞状黏膜轻度慢性炎，所取组织内未见明确上皮内瘤变或癌。",
+          "collected": "2021-03-31T12:00",
+          "signed": "2021-04-03T12:00"
+        }
+      ]
+    },
+    {
+      "org": "H02",
+      "code": "SIM-261234-000002",
+      "encounter": "SIM-261234-000002-V0156",
+      "report": {
+        "event": "SIM-261234-000002-E016",
+        "accession": "21081800002016",
+        "file": "SIM-261234-000002-E016.pdf",
+        "digest": "3869e52026d0cd8c319ff07895c5a5bda6326fc91f8730b5c65f65f20508fc9c"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000002-E016",
+        "accession": "21081800002016",
+        "file": "SIM-261234-000002-E016-scope.png",
+        "digest": "c5450bc6c1ad846e65697aea87adaea5e329a09f84eb1c022c2f7fb0f26cda2d",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H02",
+      "code": "SIM-261234-000002",
+      "encounter": "SIM-261234-000002-V0451",
+      "report": {
+        "event": "SIM-261234-000002-E019",
+        "accession": "22060900002019",
+        "file": "SIM-261234-000002-E019.pdf",
+        "digest": "4c3ca3ae8a9467cdeadf05c90571c32119041746b4f910822ce458afcdca2a1a"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000002-E019",
+        "accession": "22060900002019",
+        "file": "SIM-261234-000002-E019-scope.png",
+        "digest": "f3b78bf6bff6bf83e724210771e715c48b09c100a1dce1f8da5017380e01c776",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H03",
+      "code": "SIM-261234-000003",
+      "encounter": "SIM-261234-000003-V0005",
+      "report": {
+        "event": "SIM-261234-000003-E003",
+        "accession": "20120900003003",
+        "file": "SIM-261234-000003-E003.pdf",
+        "digest": "8eb18813cb438ed8c04f5a9266da665d278757983771414e997bc08b85972f7b"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000003-E003",
+        "accession": "20120900003003",
+        "file": "SIM-261234-000003-E003-scope.png",
+        "digest": "81b05f9b7e6e77475bd02effbe56e1cd79629d4cf610323c83ad241699ee123a",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H01",
+      "code": "SIM-261234-000004",
+      "encounter": "SIM-261234-000004-V0005",
+      "report": {
+        "event": "SIM-261234-000004-E003",
+        "accession": "23020600004003",
+        "file": "SIM-261234-000004-E003.pdf",
+        "digest": "e3a4110303e9a25f9f95db3a45b224af583b25b5320108f3bd513c63a327ceec"
+      },
+      "lesions": {
+        "A": "食管中段 距门齿 30 cm 至 33.8 cm"
+      },
+      "frame": {
+        "event": "SIM-261234-000004-E003",
+        "accession": "23020600004003",
+        "file": "SIM-261234-000004-E003-scope.png",
+        "digest": "9eb55a8c63673f654bc48230875a43c004f3d57d19142f416a587255133bbe56",
+        "frame": "F01",
+        "target": "A"
+      },
+      "collectionNote": "SIM-261234-000004-S01（食管中段病灶，3 块）。",
+      "samples": [
+        {
+          "report": {
+            "event": "SIM-261234-000004-E004",
+            "accession": "23020600004004",
+            "file": "SIM-261234-000004-E004.pdf",
+            "digest": "5579d4a5cf29409ddc8c4219bdd3e4d647ef88182dc406a8a7a99b3224850482"
+          },
+          "sample": "SIM-261234-000004-S01",
+          "site": "食管中段",
+          "collection": "SIM-261234-000004-S01-C",
+          "targets": [
+            "A"
+          ],
+          "label": "鳞癌",
+          "quote": "（食管中段，活检标本）鳞状细胞癌，所见区域呈中分化形态。标本浅表，不能据此判定最深浸润层次。",
+          "collected": "2023-02-06T11:00",
+          "signed": "2023-02-09T11:00"
+        }
+      ]
+    },
+    {
+      "org": "H02",
+      "code": "SIM-261234-000005",
+      "encounter": "SIM-261234-000005-V0003",
+      "report": {
+        "event": "SIM-261234-000005-E003",
+        "accession": "22062700005003",
+        "file": "SIM-261234-000005-E003.png",
+        "digest": "2231f954c58bb32ade4a1e92226109cbafdd3be629c650b7ebfea172eefb08b4"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000005-E003",
+        "accession": "22062700005003",
+        "file": "SIM-261234-000005-E003-scope.png",
+        "digest": "ad0064e1bbb9af96a3e5456ed9a20501187a5ea084ac2b6efaa4abdc42afae1f",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H02",
+      "code": "SIM-261234-000005",
+      "encounter": "SIM-261234-000005-V0102",
+      "report": {
+        "event": "SIM-261234-000005-E004",
+        "accession": "22100400005004",
+        "file": "SIM-261234-000005-E004.png",
+        "digest": "285e47de58f3eabcaba633c975639374069f272b153c26ed3990b9d1658c4ec5"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000005-E004",
+        "accession": "22100400005004",
+        "file": "SIM-261234-000005-E004-scope.png",
+        "digest": "3ca30d1e17c599cce7663a98fff949f8718d3c6d8ab3f1ddc5c0eb6d1e24a91a",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H02",
+      "code": "SIM-261234-000005",
+      "encounter": "SIM-261234-000005-V0262",
+      "report": {
+        "event": "SIM-261234-000005-E007",
+        "accession": "23031300005007",
+        "file": "SIM-261234-000005-E007.png",
+        "digest": "aac67e9183698df6ab6eba892d502ab6eb69ee70a512df15889f10f5b3b5053a"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000005-E007",
+        "accession": "23031300005007",
+        "file": "SIM-261234-000005-E007-scope.png",
+        "digest": "92f707dad2f936ea25255320f1d6b73b34dd10ddbfa1fc002a7024a94a96db2f",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H02",
+      "code": "SIM-261234-000005",
+      "encounter": "SIM-261234-000005-V0342",
+      "report": {
+        "event": "SIM-261234-000005-E010",
+        "accession": "23060100005010",
+        "file": "SIM-261234-000005-E010.png",
+        "digest": "3bca3786a2edafac14df0fe20f79a1a4a8cacd51ead37ba3f88eed36a7c1c34d"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000005-E010",
+        "accession": "23060100005010",
+        "file": "SIM-261234-000005-E010-scope.png",
+        "digest": "4564d0fe0cff9c57a8193f6568d450f970c55bcbaa91f73de83e84074b7bfdba",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H02",
+      "code": "SIM-261234-000005",
+      "encounter": "SIM-261234-000005-V0432",
+      "report": {
+        "event": "SIM-261234-000005-E013",
+        "accession": "23083000005013",
+        "file": "SIM-261234-000005-E013.png",
+        "digest": "77fe6d4942aa43a16410d9fe7e4a2f5deff7f6dfff7d749eb731bbf1454bb178"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000005-E013",
+        "accession": "23083000005013",
+        "file": "SIM-261234-000005-E013-scope.png",
+        "digest": "9b7e5d72f65cd285c9f8fa8466724a849ccc8f1a631b3e89dbcb73a2a9decc2e",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H03",
+      "code": "SIM-261234-000006",
+      "encounter": "SIM-261234-000006-V0001",
+      "report": {
+        "event": "SIM-261234-000006-E003",
+        "accession": "22020200006003",
+        "file": "SIM-261234-000006-E003.pdf",
+        "digest": "989fb02b662450fa524c4c7e3512bff618a1b1c15ee62682a4ac4d6bffb1c653"
+      },
+      "lesions": {
+        "A": "食管中段 距门齿 29 cm 至 32.6 cm"
+      },
+      "frame": {
+        "event": "SIM-261234-000006-E003",
+        "accession": "22020200006003",
+        "file": "SIM-261234-000006-E003-scope.png",
+        "digest": "a81120911aaace17fc92804a05777d74948807823ebd9825ce60ef8b4af0096e",
+        "frame": "F01",
+        "target": "A"
+      },
+      "collectionNote": "SIM-261234-000006-S01（食管中段病灶，3 块）。",
+      "samples": [
+        {
+          "report": {
+            "event": "SIM-261234-000006-E004",
+            "accession": "22020200006004",
+            "file": "SIM-261234-000006-E004.pdf",
+            "digest": "0bcba3197ae4dcb404d423182d5698d15daa26c4af9675cc30b0886d6e27ef3d"
+          },
+          "sample": "SIM-261234-000006-S01",
+          "site": "食管中段",
+          "collection": "SIM-261234-000006-S01-C",
+          "targets": [
+            "A"
+          ],
+          "label": "鳞癌",
+          "quote": "（食管中段，活检标本）鳞状细胞癌，所见区域呈中分化形态。标本浅表，不能据此判定最深浸润层次。",
+          "collected": "2022-02-02T11:00",
+          "signed": "2022-02-05T11:00"
+        }
+      ]
+    },
+    {
+      "org": "H01",
+      "code": "SIM-261234-000007",
+      "encounter": "SIM-261234-000007-V0004",
+      "report": {
+        "event": "SIM-261234-000007-E003",
+        "accession": "20010700007003",
+        "file": "SIM-261234-000007-E003.pdf",
+        "digest": "5523108e388d480238e08da04e93291090184763a1b5c6e1412cc8d86851ad1b"
+      },
+      "lesions": {
+        "A": "食管中段 距门齿 29 cm 至 30.2 cm"
+      },
+      "frame": {
+        "event": "SIM-261234-000007-E003",
+        "accession": "20010700007003",
+        "file": "SIM-261234-000007-E003-scope.png",
+        "digest": "63b184cf5928fa53e77ec661dd19c0b0cf012b699f337f0fe62bc830cfc2e08f",
+        "frame": "F01",
+        "target": "A"
+      },
+      "collectionNote": "SIM-261234-000007-S01（食管中段病灶，3 块）。",
+      "samples": [
+        {
+          "report": {
+            "event": "SIM-261234-000007-E004",
+            "accession": "20010700007004",
+            "file": "SIM-261234-000007-E004.pdf",
+            "digest": "448befbc6c708021bb3820c16b8af855558b305057891bcba18502d5cb66a19e"
+          },
+          "sample": "SIM-261234-000007-S01",
+          "site": "食管中段",
+          "collection": "SIM-261234-000007-S01-C",
+          "targets": [
+            "A"
+          ],
+          "label": "慢性炎性改变",
+          "quote": "（食管中段，活检标本）鳞状黏膜慢性炎伴反应性增生，未见明确异型增生。",
+          "collected": "2020-01-07T11:00",
+          "signed": "2020-01-10T11:00"
+        }
+      ]
+    },
+    {
+      "org": "H02",
+      "code": "SIM-261234-000008",
+      "encounter": "SIM-261234-000008-V0005",
+      "report": {
+        "event": "SIM-261234-000008-E003",
+        "accession": "21102200008003",
+        "file": "SIM-261234-000008-E003.pdf",
+        "digest": "8e2cfefa8cc1df64117fd7d1fcf22104d899f5adfd1562dac687653d469ea1e3"
+      },
+      "lesions": {
+        "A": "食管中段 距门齿 30 cm 至 33.8 cm"
+      },
+      "frame": {
+        "event": "SIM-261234-000008-E003",
+        "accession": "21102200008003",
+        "file": "SIM-261234-000008-E003-scope.png",
+        "digest": "c4c0d75c2da256ffed61c005d4c971cc6945995253dd6353b7634deebfa83d39",
+        "frame": "F01",
+        "target": "A"
+      },
+      "collectionNote": "SIM-261234-000008-S01（食管中段病灶，3 块）。",
+      "samples": [
+        {
+          "report": {
+            "event": "SIM-261234-000008-E004",
+            "accession": "21102200008004",
+            "file": "SIM-261234-000008-E004.pdf",
+            "digest": "9c70e7c757daef03dd5cdf29ccf9277b9b7d53f2a6b91e976db6e727a0881e2e"
+          },
+          "sample": "SIM-261234-000008-S01",
+          "site": "食管中段",
+          "collection": "SIM-261234-000008-S01-C",
+          "targets": [
+            "A"
+          ],
+          "label": "鳞癌",
+          "quote": "（食管中段，活检标本）鳞状细胞癌，所见区域呈中分化形态。标本浅表，不能据此判定最深浸润层次。",
+          "collected": "2021-10-22T11:00",
+          "signed": "2021-10-25T11:00"
+        }
+      ]
+    },
+    {
+      "org": "H03",
+      "code": "SIM-261234-000009",
+      "encounter": "SIM-261234-000009-V0004",
+      "report": {
+        "event": "SIM-261234-000009-E003",
+        "accession": "20111100009003",
+        "file": "SIM-261234-000009-E003.pdf",
+        "digest": "d742d35533f3fb689d5c5a79fa33cf72977147969375efddc9a3079da1cf8f68"
+      },
+      "lesions": {
+        "A": "食管中段 距门齿 26 cm 至 27.7 cm"
+      },
+      "frame": {
+        "event": "SIM-261234-000009-E003",
+        "accession": "20111100009003",
+        "file": "SIM-261234-000009-E003-scope.png",
+        "digest": "6216679e4cdf3b4b6784be6ceffcf4444e78ab3c4c8b7b600c38284cb1b59f70",
+        "frame": "F01",
+        "target": "A"
+      },
+      "collectionNote": "SIM-261234-000009-S01（食管中段病灶，3 块）。",
+      "samples": [
+        {
+          "report": {
+            "event": "SIM-261234-000009-E004",
+            "accession": "20111100009004",
+            "file": "SIM-261234-000009-E004.pdf",
+            "digest": "7d108feacc3d7d71842b9dc09604ee89942da0ab71bd51d9124111c214a547aa"
+          },
+          "sample": "SIM-261234-000009-S01",
+          "site": "食管中段",
+          "collection": "SIM-261234-000009-S01-C",
+          "targets": [
+            "A"
+          ],
+          "label": "鳞癌",
+          "quote": "（食管中段，活检标本）鳞状细胞癌，所见区域呈高分化形态。标本浅表，不能据此判定最深浸润层次。",
+          "collected": "2020-11-11T11:00",
+          "signed": "2020-11-14T11:00"
+        }
+      ]
+    },
+    {
+      "org": "H03",
+      "code": "SIM-261234-000009",
+      "encounter": "SIM-261234-000009-V0062",
+      "report": {
+        "event": "SIM-261234-000009-E012",
+        "accession": "21010800009012",
+        "file": "SIM-261234-000009-E012.pdf",
+        "digest": "d515539cde5e972d5a9d3f9bf278e82fea57f6083347e9c662a0d4571646e72f"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000009-E012",
+        "accession": "21010800009012",
+        "file": "SIM-261234-000009-E012-scope.png",
+        "digest": "2a92bc5878684f07722d3854b0cd404f138e2052248729944691b9717859d240",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H03",
+      "code": "SIM-261234-000009",
+      "encounter": "SIM-261234-000009-V0145",
+      "report": {
+        "event": "SIM-261234-000009-E015",
+        "accession": "21040100009015",
+        "file": "SIM-261234-000009-E015.pdf",
+        "digest": "456fdad68c48e16d1886b7f6d6fec967d82ab7e71a7c9d402e17a1d038a3df95"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000009-E015",
+        "accession": "21040100009015",
+        "file": "SIM-261234-000009-E015-scope.png",
+        "digest": "125ebf2b430a0dc70194405715c32875aa9cbda411dbe439221a14c7be53ab14",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H03",
+      "code": "SIM-261234-000009",
+      "encounter": "SIM-261234-000009-V0270",
+      "report": {
+        "event": "SIM-261234-000009-E018",
+        "accession": "21080400009018",
+        "file": "SIM-261234-000009-E018.pdf",
+        "digest": "403b774cd196d59091ab8009ef7f19471417f4ced09ed3fef2b520287b025abe"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000009-E018",
+        "accession": "21080400009018",
+        "file": "SIM-261234-000009-E018-scope.png",
+        "digest": "a1c7f65d890a49b40ec165a926865a9219145fd7a80eb468d64cea793b34cad9",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H03",
+      "code": "SIM-261234-000009",
+      "encounter": "SIM-261234-000009-V0350",
+      "report": {
+        "event": "SIM-261234-000009-E021",
+        "accession": "21102300009021",
+        "file": "SIM-261234-000009-E021.pdf",
+        "digest": "976b638f86914cc0d62a49e16089d31195bb689f3a9b81997c8312df88f67320"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000009-E021",
+        "accession": "21102300009021",
+        "file": "SIM-261234-000009-E021-scope.png",
+        "digest": "1b03f2fb9c4798df96f40c6da7c9703fdd14aabc2466cb37c61647a5a139a758",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H01",
+      "code": "SIM-261234-000010",
+      "encounter": "SIM-261234-000010-V0004",
+      "report": {
+        "event": "SIM-261234-000010-E003",
+        "accession": "22062300010003",
+        "file": "SIM-261234-000010-E003.png",
+        "digest": "a16fe63c32cb53be0ab8e0c12b196283fb1252c91a1f5cd84b617646d3bf991e"
+      },
+      "lesions": {
+        "A": "食管中段 距门齿 27 cm 至 29.1 cm"
+      },
+      "frame": {
+        "event": "SIM-261234-000010-E003",
+        "accession": "22062300010003",
+        "file": "SIM-261234-000010-E003-scope.png",
+        "digest": "802b0a7dd559d7012f0c1cde5070983289b58f14c906c0f787975aa081f6995a",
+        "frame": "F01",
+        "target": "A"
+      },
+      "collectionNote": "SIM-261234-000010-S01（食管中段病灶，3 块）。",
+      "samples": [
+        {
+          "report": {
+            "event": "SIM-261234-000010-E004",
+            "accession": "22062300010004",
+            "file": "SIM-261234-000010-E004.pdf",
+            "digest": "5c64ee9edf847356c23faa00135f59f59c6899f43a4e2dd1d5de1fabae03b77b"
+          },
+          "sample": "SIM-261234-000010-S01",
+          "site": "食管中段",
+          "collection": "SIM-261234-000010-S01-C",
+          "targets": [
+            "A"
+          ],
+          "label": "高级别上皮内瘤变",
+          "quote": "（食管中段，活检标本）鳞状上皮高级别上皮内瘤变。本次切片未见明确间质浸润。",
+          "collected": "2022-06-23T11:00",
+          "signed": "2022-06-26T11:00"
+        }
+      ]
+    },
+    {
+      "org": "H01",
+      "code": "SIM-261234-000010",
+      "encounter": "SIM-261234-000010-V0220",
+      "report": {
+        "event": "SIM-261234-000010-E008",
+        "accession": "23012500010008",
+        "file": "SIM-261234-000010-E008.png",
+        "digest": "15c27590ff4059f1125cbe4ba82568e799c257cb130218c29f1f0d70dfc697a7"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000010-E008",
+        "accession": "23012500010008",
+        "file": "SIM-261234-000010-E008-scope.png",
+        "digest": "94bd9b03d56ce55a302e4c6c376fe4cb0b41f9fb25eed2c4dde253231b977ed3",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H01",
+      "code": "SIM-261234-000010",
+      "encounter": "SIM-261234-000010-V0454",
+      "report": {
+        "event": "SIM-261234-000010-E011",
+        "accession": "23091600010011",
+        "file": "SIM-261234-000010-E011.png",
+        "digest": "5cf284a5716cf96852d06024efeec3a7b9f8e0214ccb70befa156ea073e1367e"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000010-E011",
+        "accession": "23091600010011",
+        "file": "SIM-261234-000010-E011-scope.png",
+        "digest": "512d7411c41aa5148ea5d69cc2ce7965aa7a396c700fd7560007f12d647d2d8a",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H02",
+      "code": "SIM-261234-000011",
+      "encounter": "SIM-261234-000011-V0004",
+      "report": {
+        "event": "SIM-261234-000011-E003",
+        "accession": "22071900011003",
+        "file": "SIM-261234-000011-E003.pdf",
+        "digest": "1f40a79ea344851e52c8af18efc1ea66764d0ccaa649b2cf487171517101dd3f"
+      },
+      "lesions": {
+        "A": "食管中段 距门齿 30 cm 至 32.2 cm"
+      },
+      "frame": {
+        "event": "SIM-261234-000011-E003",
+        "accession": "22071900011003",
+        "file": "SIM-261234-000011-E003-scope.png",
+        "digest": "1afe6ec64d518b10fc84b886f15f6c86ee8bb6b19f95a2ca34a5d6fd7dc5493b",
+        "frame": "F01",
+        "target": "A"
+      },
+      "collectionNote": "SIM-261234-000011-S01（食管中段病灶，3 块）。",
+      "samples": [
+        {
+          "report": {
+            "event": "SIM-261234-000011-E004",
+            "accession": "22071900011004",
+            "file": "SIM-261234-000011-E004.pdf",
+            "digest": "b1d91ab71fb84f5c974dd849734294e9d22077ce8ade5936b032c7080de761b7"
+          },
+          "sample": "SIM-261234-000011-S01",
+          "site": "食管中段",
+          "collection": "SIM-261234-000011-S01-C",
+          "targets": [
+            "A"
+          ],
+          "label": "鳞癌",
+          "quote": "（食管中段，活检标本）鳞状细胞癌，所见区域呈高分化形态。标本浅表，不能据此判定最深浸润层次。",
+          "collected": "2022-07-19T11:00",
+          "signed": "2022-07-22T11:00"
+        }
+      ]
+    },
+    {
+      "org": "H03",
+      "code": "SIM-261234-000012",
+      "encounter": "SIM-261234-000012-V0003",
+      "report": {
+        "event": "SIM-261234-000012-E003",
+        "accession": "20051600012003",
+        "file": "SIM-261234-000012-E003.pdf",
+        "digest": "d63fa4164f30c813347df5f691e4c0c56c94b8c76d76944b3208af6f9818c54b"
+      },
+      "lesions": {
+        "A": "食管中段 距门齿 29 cm 至 33.3 cm"
+      },
+      "frame": {
+        "event": "SIM-261234-000012-E003",
+        "accession": "20051600012003",
+        "file": "SIM-261234-000012-E003-scope.png",
+        "digest": "6b4817200a737287a54cacd6e4f3a3c47d9e19245bc1f7b01b5ca398acf2eb13",
+        "frame": "F01",
+        "target": "A"
+      },
+      "collectionNote": "SIM-261234-000012-S01（食管中段病灶，3 块）。",
+      "samples": [
+        {
+          "report": {
+            "event": "SIM-261234-000012-E004",
+            "accession": "20051600012004",
+            "file": "SIM-261234-000012-E004.pdf",
+            "digest": "2919f4d2e1e3a23f170f89b7fb235d3b435a1125d8a9932fac8596c153a25b60"
+          },
+          "sample": "SIM-261234-000012-S01",
+          "site": "食管中段",
+          "collection": "SIM-261234-000012-S01-C",
+          "targets": [
+            "A"
+          ],
+          "label": "鳞癌",
+          "quote": "（食管中段，活检标本）鳞状细胞癌，所见区域呈中分化形态。标本浅表，不能据此判定最深浸润层次。",
+          "collected": "2020-05-16T11:00",
+          "signed": "2020-05-19T11:00"
+        }
+      ]
+    },
+    {
+      "org": "H01",
+      "code": "SIM-261234-000013",
+      "encounter": "SIM-261234-000013-V0002",
+      "report": {
+        "event": "SIM-261234-000013-E003",
+        "accession": "20072300013003",
+        "file": "SIM-261234-000013-E003.pdf",
+        "digest": "ae9bcd1dfc4bf5cb01eb1710c7bf8b7fe3d2dd8794b64b74940c84c65526e41b"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000013-E003",
+        "accession": "20072300013003",
+        "file": "SIM-261234-000013-E003-scope.png",
+        "digest": "eaaab7d2df27c7d56468331c385a9580ba534a1e03b8d2a378a71ae4f13bfa94",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H01",
+      "code": "SIM-261234-000013",
+      "encounter": "SIM-261234-000013-V0309",
+      "report": {
+        "event": "SIM-261234-000013-E004",
+        "accession": "21052600013004",
+        "file": "SIM-261234-000013-E004.pdf",
+        "digest": "ff0d488bb9a85b10a635c2e264d8eab715e36154aca53b1657fbbc6da8844f96"
+      },
+      "lesions": {
+        "A": "食管中段 距门齿 26 cm 至 28.2 cm"
+      },
+      "frame": {
+        "event": "SIM-261234-000013-E004",
+        "accession": "21052600013004",
+        "file": "SIM-261234-000013-E004-scope.png",
+        "digest": "9c3f4657e4a20d4273e5eb2479025ae7ed9a55bfccd5f82b9681615aa2090000",
+        "frame": "F01",
+        "target": "A"
+      },
+      "collectionNote": "SIM-261234-000013-S01（食管中段病灶，3 块）。",
+      "samples": [
+        {
+          "report": {
+            "event": "SIM-261234-000013-E005",
+            "accession": "21052600013005",
+            "file": "SIM-261234-000013-E005.pdf",
+            "digest": "6f6202c39d2246e651588a535ad1b4b52137184eea532b1fa630e7f6a6d79517"
+          },
+          "sample": "SIM-261234-000013-S01",
+          "site": "食管中段",
+          "collection": "SIM-261234-000013-S01-C",
+          "targets": [
+            "A"
+          ],
+          "label": "鳞癌",
+          "quote": "（食管中段，活检标本）鳞状细胞癌，所见区域呈中分化形态。标本浅表，不能据此判定最深浸润层次。",
+          "collected": "2021-05-26T11:00",
+          "signed": "2021-05-29T11:00"
+        }
+      ]
+    },
+    {
+      "org": "H01",
+      "code": "SIM-261234-000013",
+      "encounter": "SIM-261234-000013-V0417",
+      "report": {
+        "event": "SIM-261234-000013-E013",
+        "accession": "21091100013013",
+        "file": "SIM-261234-000013-E013.pdf",
+        "digest": "838557c16ddac309dff7443b428e0c111e72e7616a50830eb4ae3e04a94b28cf"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000013-E013",
+        "accession": "21091100013013",
+        "file": "SIM-261234-000013-E013-scope.png",
+        "digest": "ad8dde98a842dc4b84a724f827c31baea9297e6b13829ad6a3443c2a3fe8ae90",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H01",
+      "code": "SIM-261234-000013",
+      "encounter": "SIM-261234-000013-V0452",
+      "report": {
+        "event": "SIM-261234-000013-E016",
+        "accession": "21101600013016",
+        "file": "SIM-261234-000013-E016.pdf",
+        "digest": "fe025aede3399a0e779bf3808c0574b31295dd64d9b9dd3999b920916b4c84cb"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000013-E016",
+        "accession": "21101600013016",
+        "file": "SIM-261234-000013-E016-scope.png",
+        "digest": "7c2cd571259e010254774041efcbab0766c62f3ef05c3a9df346c8a6da427689",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H01",
+      "code": "SIM-261234-000013",
+      "encounter": "SIM-261234-000013-V0747",
+      "report": {
+        "event": "SIM-261234-000013-E019",
+        "accession": "22080700013019",
+        "file": "SIM-261234-000013-E019.pdf",
+        "digest": "0557395c2bb16385e98ab5731f5e0857fac18057c3a2682c0190acf124125a59"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000013-E019",
+        "accession": "22080700013019",
+        "file": "SIM-261234-000013-E019-scope.png",
+        "digest": "f3d11bf9234cb3f189baaf614db18828cd9a8a8280549966e2bc71f004fa3b7c",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H02",
+      "code": "SIM-261234-000014",
+      "encounter": "SIM-261234-000014-V0002",
+      "report": {
+        "event": "SIM-261234-000014-E003",
+        "accession": "22071800014003",
+        "file": "SIM-261234-000014-E003.pdf",
+        "digest": "db58387c3e3ea42d80a2e5895a6574aa89bb2a6485066abef24363803f6bf3ac"
+      },
+      "lesions": {
+        "A": "食管中段 距门齿 28 cm 至 31.9 cm"
+      },
+      "frame": {
+        "event": "SIM-261234-000014-E003",
+        "accession": "22071800014003",
+        "file": "SIM-261234-000014-E003-scope.png",
+        "digest": "e6507cf77f1baf68c1920261aca12a211b993ae7eb9ccc3309ce473272c554fc",
+        "frame": "F01",
+        "target": "A"
+      },
+      "collectionNote": "SIM-261234-000014-S01（食管中段病灶，3 块）。",
+      "samples": [
+        {
+          "report": {
+            "event": "SIM-261234-000014-E004",
+            "accession": "22071800014004",
+            "file": "SIM-261234-000014-E004.pdf",
+            "digest": "c182a854cdf1f30740e93f73f0cc358f32487667acb22947643e52a580ca8163"
+          },
+          "sample": "SIM-261234-000014-S01",
+          "site": "食管中段",
+          "collection": "SIM-261234-000014-S01-C",
+          "targets": [
+            "A"
+          ],
+          "label": "鳞癌",
+          "quote": "（食管中段，活检标本）鳞状细胞癌，所见区域呈中分化形态。标本浅表，不能据此判定最深浸润层次。",
+          "collected": "2022-07-18T11:00",
+          "signed": "2022-07-21T11:00"
+        }
+      ]
+    },
+    {
+      "org": "H03",
+      "code": "SIM-261234-000015",
+      "encounter": "SIM-261234-000015-V0002",
+      "report": {
+        "event": "SIM-261234-000015-E003",
+        "accession": "22052400015003",
+        "file": "SIM-261234-000015-E003.png",
+        "digest": "7f065be368017bbabdc6c0de50f365d0ca48e8569f58636f2c90ff9103309270"
+      },
+      "lesions": {
+        "A": "食管中段 距门齿 26 cm 至 28.2 cm"
+      },
+      "frame": {
+        "event": "SIM-261234-000015-E003",
+        "accession": "22052400015003",
+        "file": "SIM-261234-000015-E003-scope.png",
+        "digest": "e54fc81e418acf9655350714afb5ca423c853bddd94887c7827534aeda2f9b67",
+        "frame": "F01",
+        "target": "A"
+      },
+      "collectionNote": "SIM-261234-000015-S01（食管中段病灶，3 块）。",
+      "samples": [
+        {
+          "report": {
+            "event": "SIM-261234-000015-E004",
+            "accession": "22052400015004",
+            "file": "SIM-261234-000015-E004.pdf",
+            "digest": "5d486f653575ce345efa931cf33e1e5e78bbd970040d21a2ee1da4b17f3264c4"
+          },
+          "sample": "SIM-261234-000015-S01",
+          "site": "食管中段",
+          "collection": "SIM-261234-000015-S01-C",
+          "targets": [
+            "A"
+          ],
+          "label": "低级别上皮内瘤变",
+          "quote": "（食管中段，活检标本）鳞状上皮低级别上皮内瘤变。本次切片未见明确间质浸润。",
+          "collected": "2022-05-24T11:00",
+          "signed": "2022-05-27T11:00"
+        }
+      ]
+    },
+    {
+      "org": "H03",
+      "code": "SIM-261234-000015",
+      "encounter": "SIM-261234-000015-V0261",
+      "report": {
+        "event": "SIM-261234-000015-E005",
+        "accession": "23020700015005",
+        "file": "SIM-261234-000015-E005.png",
+        "digest": "2efb47fe42dd2d561b0d0f92332208ef20cceb91d1eceedc88d55ba5706e1272"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000015-E005",
+        "accession": "23020700015005",
+        "file": "SIM-261234-000015-E005-scope.png",
+        "digest": "768021104314835fa107a3c6a43409c626594b993981df29d5cf215ca2198e8a",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H03",
+      "code": "SIM-261234-000015",
+      "encounter": "SIM-261234-000015-V0341",
+      "report": {
+        "event": "SIM-261234-000015-E008",
+        "accession": "23042800015008",
+        "file": "SIM-261234-000015-E008.png",
+        "digest": "5ce1f89bdc62dcfb7855ab74204d2e340c1d65313f2acf6bdf4db0badddfc569"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000015-E008",
+        "accession": "23042800015008",
+        "file": "SIM-261234-000015-E008-scope.png",
+        "digest": "a4224e73dfc210f13b4c1e8af85bf50d6eff301a88f4387712983db679345ce3",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H03",
+      "code": "SIM-261234-000015",
+      "encounter": "SIM-261234-000015-V0431",
+      "report": {
+        "event": "SIM-261234-000015-E011",
+        "accession": "23072700015011",
+        "file": "SIM-261234-000015-E011.png",
+        "digest": "bc6b4b03f387a42f6fa88ed2335e96ebef041ab36f61d303684b68ec9fecf03e"
+      },
+      "lesions": {},
+      "frame": {
+        "event": "SIM-261234-000015-E011",
+        "accession": "23072700015011",
+        "file": "SIM-261234-000015-E011-scope.png",
+        "digest": "32206aaa02e1603689cef407dd1d3609758ca293728573366b2997a9b30da83b",
+        "frame": "F01",
+        "target": ""
+      },
+      "collectionNote": "本次未取材。",
+      "samples": []
+    },
+    {
+      "org": "H01",
+      "code": "SIM-261234-000016",
+      "encounter": "SIM-261234-000016-V0003",
+      "report": {
+        "event": "SIM-261234-000016-E003",
+        "accession": "21011400016003",
+        "file": "SIM-261234-000016-E003.pdf",
+        "digest": "6080a3a4e87d0ad4479a5e8e8ad5fb68172765ff7608defc5ef01025ba914997"
+      },
+      "lesions": {
+        "A": "食管中段 距门齿 30 cm 至 33.7 cm"
+      },
+      "frame": {
+        "event": "SIM-261234-000016-E003",
+        "accession": "21011400016003",
+        "file": "SIM-261234-000016-E003-scope.png",
+        "digest": "d4f715517242e4964251b706faace8d1289fd8b81b3a2d849230d261d8482659",
+        "frame": "F01",
+        "target": "A"
+      },
+      "collectionNote": "SIM-261234-000016-S01（食管中段病灶，3 块）。",
+      "samples": [
+        {
+          "report": {
+            "event": "SIM-261234-000016-E004",
+            "accession": "21011400016004",
+            "file": "SIM-261234-000016-E004.pdf",
+            "digest": "60a4281676f5a674941180c43228b2d2765adb625a2554352522098380dd0b33"
+          },
+          "sample": "SIM-261234-000016-S01",
+          "site": "食管中段",
+          "collection": "SIM-261234-000016-S01-C",
+          "targets": [
+            "A"
+          ],
+          "label": "鳞癌",
+          "quote": "（食管中段，活检标本）鳞状细胞癌，所见区域呈中分化形态。标本浅表，不能据此判定最深浸润层次。",
+          "collected": "2021-01-14T11:00",
+          "signed": "2021-01-17T11:00"
+        }
+      ]
+    }
+  ]
+}

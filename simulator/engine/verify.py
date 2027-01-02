@@ -56,6 +56,12 @@ def clinical_checks(p):
 def verify(folder,deep=True):
     root=Path(folder)
     summary=json.loads((root/'summary.json').read_text('utf8'))
+    if summary['profile']=='identity':
+        from .identity import verify as verify_identity
+        return verify_identity(root,summary)
+    if summary['profile']=='governance':
+        from . import governance
+        return governance.verify(root)
     for f,sha in summary['checksums'].items():require(digest(root/f)==sha,f)
     src=root/'input'
     truth=root/'truth'

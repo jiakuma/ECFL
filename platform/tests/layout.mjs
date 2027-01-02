@@ -1,5 +1,5 @@
-import {mkdirSync} from 'node:fs'
-mkdirSync('docs/ui/studio',{recursive:true})
+import {screenshotDir} from './screenshots.mjs'
+const dir=screenshotDir('studio')
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({channel:'msedge'})
@@ -13,12 +13,33 @@ const ready=()=>p.locator('.research fieldset:not(:disabled)').waitFor()
 try{
  await p.goto(process.env.BOARD_URL||'http://127.0.0.1:8773')
  await p.locator('.loginRow').first().click()
+ await p.locator('.railFooter').waitFor()
+ for(const width of [1190,1440,1920]){
+  await p.setViewportSize({width,height:760})
+  assert.ok(await p.evaluate(()=>{
+   const footer=document.querySelector('.modnav .railFooter')
+   const rail=footer.closest('.railScroll')
+   rail.scrollTop=0
+   const hidden=footer.getBoundingClientRect().top>=innerHeight-1
+   rail.scrollTop=rail.scrollHeight
+   const bottom=Math.abs(footer.getBoundingClientRect().bottom-innerHeight)<1
+   rail.scrollTop=0
+   return !document.querySelector('.topbar')&&hidden&&bottom&&
+    footer.clientWidth===footer.scrollWidth&&['.railProduct','.env','.findMod','.org select','.identity','.leave'].every(s=>footer.querySelector(s))
+  }))
+ }
+ await p.setViewportSize({width:1190,height:760})
+ await click('收起导航')
+ await click('切换模块')
+ await p.getByLabel('查找模块').waitFor()
+ await p.keyboard.press('Escape')
+ await click('展开导航')
  await go('患者')
  await p.locator('tbody tr button').first().click()
  await p.locator('.locker .door').first().waitFor()
  assert.equal(await p.locator('.patientTabs .on').innerText(),'档案柜')
  assert.ok(await p.evaluate(()=>document.querySelector('.locker').getBoundingClientRect().bottom<=innerHeight))
- await p.screenshot({path:'docs/ui/studio/cabinet.png'})
+ await p.screenshot({path:dir+'/cabinet.png'})
  await go('专病库')
  await click('字段明细')
  const rows=p.locator('.cells tbody tr')

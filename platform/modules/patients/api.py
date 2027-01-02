@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, ConfigDict, field_validator
 
 class Patient(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
-    code: str = Field(min_length=1,max_length=40,pattern=r'^[a-zA-Z0-9_-]+$')
+    code: str = Field(default='',max_length=40,pattern=r'^[a-zA-Z0-9_-]*$')
     name: str = Field(min_length=1,max_length=40)
     sex: Literal['男','女','未知']
     born: date | None = None
@@ -35,7 +35,8 @@ def initial(c):
                 ['食管鳞状细胞癌','食管腺癌',''][i%3]))
 
 def install(app,core):
-    core.migrate('patients',[initial])
+    from backend.identifiers import install_number
+    core.migrate('patients',[initial,lambda c:install_number(c,'patients','patient_no','P',8)])
     router=APIRouter(prefix='/api/v1/patients',tags=['患者'])
     access=Depends(core.access)
 
@@ -47,11 +48,19 @@ def install(app,core):
 
     def identity(c,s,pid):
         row=get(c,s,pid)
-        return {k:row[k] for k in ('id','code','name','version')}
+        return {k:row[k] for k in ('id','code','name','version','sex','born','patient_no')}
     core.providers['patient.identity.v1']=identity
     def roster(c,s):
-        return [dict(r) for r in c.execute('SELECT id,code,name,sex,version FROM patients WHERE org=? ORDER BY code',(s['org'],))]
+        return [dict(r) for r in c.execute('SELECT id,code,name,sex,born,patient_no,version FROM patients WHERE org=? ORDER BY code',(s['org'],))]
     core.providers['patient.roster.v1']=roster
+
+    def internal(c,s,name,sex,born,code=''):
+        key=c.execute("""INSERT INTO patients(org,code,name,sex,born,diagnosis)
+            VALUES(?,?,?,?,?,'')""",(s['org'],code,name,sex,born)).lastrowid
+        if not code:c.execute('UPDATE patients SET code=patient_no WHERE id=?',(key,))
+        core.audit(c,s,'patients.create',key)
+        return key
+    core.providers['patient.create_internal.v1']=internal
 
     def resolve(c,s,code,name='',sex='未知',create=False):
         row=c.execute('SELECT * FROM patients WHERE org=? AND code=?',(s['org'],code)).fetchone()
@@ -70,8 +79,8 @@ def install(app,core):
     @router.get('')
     def search(q:str=Query('',max_length=80),sex:Literal['','男','女','未知']='',
                order:Literal['recent','code']='recent', page:int=Query(1,ge=1,le=1000000),s=access):
-        where=" FROM patients WHERE org=? AND (?='' OR sex=?) AND (instr(name,?)>0 OR code=?)"
-        args=(s['org'],sex,sex,q.strip(),q.strip())
+        where=" FROM patients WHERE org=? AND (?='' OR sex=?) AND (instr(name,?)>0 OR code=? OR patient_no=?)"
+        args=(s['org'],sex,sex,q.strip(),q.strip(),q.strip().upper())
         sort='updated DESC,id DESC' if order=='recent' else 'code ASC'
         with core.connect() as c:
             c.execute('BEGIN IMMEDIATE')
@@ -99,11 +108,19 @@ def install(app,core):
             c.execute('BEGIN IMMEDIATE')
             try:
                 if pid is None:
+                    if not fields['code']:
+                        if not fields['born'] or fields['sex']=='未知':
+                            raise HTTPException(422,'无院内编号时请填写性别和出生日期')
+                        if c.execute('SELECT 1 FROM patients WHERE org=:org AND name=:name AND sex=:sex AND born=:born',fields).fetchone():
+                            raise HTTPException(409,'存在相同身份信息，请核对已有档案')
+
                     pid=c.execute("""INSERT INTO patients(org,code,name,sex,born,diagnosis)
                         VALUES (:org,:code,:name,:sex,:born,:diagnosis)""",fields).lastrowid
+                    if not fields['code']:c.execute('UPDATE patients SET code=patient_no WHERE id=?',(pid,))
                     action='patients.create'
                 else:
-                    get(c,s,pid)
+                    existing=get(c,s,pid)
+                    if not fields['code']:fields['code']=existing['code']
                     fields['id']=pid
                     result=c.execute("""UPDATE patients SET code=:code,name=:name,sex=:sex,
                         born=:born,diagnosis=:diagnosis,updated=CURRENT_TIMESTAMP,version=version+1
@@ -114,6 +131,8 @@ def install(app,core):
             except sqlite3.IntegrityError as exc:
                 raise HTTPException(409,'该院内编号已存在') from exc
             core.audit(c,s,action,pid)
+            reconcile=core.providers.get('identity.reconcile.v1')
+            if reconcile:reconcile(c,s)
             return get(c,s,pid)
 
     @router.post('',status_code=201)

@@ -22,6 +22,7 @@ class Platform:
         self.cookie=os.getenv('ECFL_COOKIE','ecfl_demo')
         self.providers = {}
         self.startup = []
+        self.shutdown = []
         self.db.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as c:
             c.execute('PRAGMA journal_mode=WAL')

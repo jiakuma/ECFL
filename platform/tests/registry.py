@@ -41,11 +41,39 @@ def read(t):
     return t.get('/api/v1/registry').raise_for_status().json()
 
 def check():
+    url='/api/v1/reviews/workbench'
+    for role in ('yu','admin'):
+        assert client(role).get(url).status_code==403
+    reviewer=client('review')
+    assert any(i['review'] for t in reviewer.get(url).raise_for_status().json()['tasks'] for i in t['items'])
     totals=Counter()
     for org,counts in [('H01',(6,292,13,11)),('H02',(5,239,12,8)),('H03',(5,134,12,3))]:
         t=client(org=org)
+        tasks=t.get(url).raise_for_status().json()['tasks']
+        assert sum(len(a['items']) for a in tasks)==counts[1]
+        assert all(i['review'] is None for a in tasks for i in a['items'])
+        assert t.get(url).raise_for_status().json()['tasks']==tasks
+        endpoint=url+'/'+str(tasks[0]['id'])
+        detail=t.get(endpoint).raise_for_status().json()
+        assert detail['changes'] and detail['summary']['published']==counts[1]
+        assert len(detail['links'])==counts[2]+12*counts[3]
+        assert reviewer.get(endpoint).status_code==404
+        if org=='H01':
+            assert client(org='H02').get(endpoint).status_code==404
+            for n in (1,2):
+                saved=t.post(endpoint+'/recheck').raise_for_status().json()
+                assert saved['versions'][0]['version']==n
+            assert len(t.get(endpoint).json()['versions'])==2
         d=read(t)
         assert d['org']==org and read(t)['revision']==d['revision']
+        rows=d['catalog']['rows']
+        frames=[r for r in rows if r['kind']=='内镜关键帧']
+        assert len(rows)==counts[1]
+        assert sum('鳞癌' in r['labels'] for r in frames)=={'H01':5,'H02':3,'H03':3}[org]
+        if org=='H02':
+            repeat=sorted([r for r in frames if r['code'].endswith('000002')],key=lambda r:r['at'])
+            assert not repeat[0]['labels'] and repeat[0]['sites']
+            assert [p['tube'] for p in repeat[1]['paths']]==['SIM-261234-000002-S02']
         count=Counter()
         for p in d['people']:
             for e in p['events']:
@@ -69,6 +97,12 @@ def check():
     assert totals['CT 切片']==264 and totals['内镜关键帧']==37
     for role in ('yu','review','admin'):assert client(role).get('/api/v1/registry').status_code==403
     a,b=client(),client(org='H02')
+    frame=next(r for r in read(a)['catalog']['rows'] if '鳞癌' in r['labels'])
+    report=frame['paths'][0]
+    a.post('/api/v1/publications/{}/{}/feedback'.format(frame['pid'],report['report']),
+           json=dict(version=report['version'],field=0,reason='撤回活检')).raise_for_status()
+    updated=next(r for r in read(a)['catalog']['rows'] if r['id']==frame['id'])
+    assert updated['pair'] and not updated['labels'] and not updated['paths']
     p=next(x for x in read(a)['people'] if any(e['domain']=='CT' for e in x['events']))
     e=next(e for e in p['events'] if e['domain']=='CT')
     f,r=e['frames'][0],e['reports'][0]
@@ -98,7 +132,12 @@ def check():
     data=read(a)
     cell=next(x for p in data['people'] for x in p['rows'] if x['problem'] and not x['closed'])
     decision=dict(cell,version=data['version'],previous=0,close=True,note='复核原值')
+    def problems():
+        return {i['subject'] for task in a.get(url).raise_for_status().json()['tasks'] for i in task['issues']}
+    subject='field:{}:{}:{}:{}:{}'.format(data['version'],cell['rid'],cell['revision'],cell['code'],cell['index'])
+    assert subject in problems()
     a.post('/api/v1/registry/quality',json=decision).raise_for_status()
+    assert subject not in problems()
     assert a.post('/api/v1/registry/quality',json=decision).status_code==409
     def match(snapshot):
         return [x for patient in snapshot['people'] for x in patient['rows']

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NavLink from '../../frontend/dashboard/NavLink.vue'
 import {onMounted,onBeforeUnmount,ref} from 'vue'
 import OSD from 'openseadragon'
 import {api} from '../../frontend/api'
@@ -58,7 +59,7 @@ onMounted(async()=>{
 </script>
 <template>
 <section class="wsi" aria-label="数字病理">
-<header><button @click="$emit('exit')">‹ 返回</button><b>数字病理</b>
+<header><NavLink @click="$emit('exit')">返回</NavLink><b>数字病理</b>
 <select aria-label="公开切片" v-model="key" @change="open"><option v-for="s in choices" :value="s.key">{{s.name}}</option></select>
 <span class="grow"></span><small>GDC / TCGA-ESCA　·　独立公开样本，仅供研究演示</small><button @click="$emit('ct')">公开 CT</button></header>
 <nav><button @click="viewer?.viewport.goHome()">全片</button>

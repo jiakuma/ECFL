@@ -1,8 +1,7 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
-import {mkdirSync} from 'node:fs'
-const dir='docs/ui/trim'
-mkdirSync(dir,{recursive:true})
+import {screenshotDir} from './screenshots.mjs'
+const dir=screenshotDir('trim')
 const b=await chromium.launch({channel:'msedge'})
 const p=await b.newPage({reducedMotion:'reduce'})
 const errors=[]
@@ -25,7 +24,7 @@ const shot=async name=>{
 try{
  await p.goto(process.env.BOARD_URL||'http://127.0.0.1:8773')
  await p.locator('.loginRow').first().click()
- await go('资料','.fileList .line:not(.head)')
+ await go('数据汇聚','.fileList .line:not(.head)')
  await shot('files')
  const rows=p.locator('.fileList .line:not(.head)')
  assert.equal(await rows.count(),10)

@@ -17,6 +17,7 @@ def normalize(t):
 
 def mask(t,p):
     for value in (p['name'],p['code']):
+        if not value:continue
         t=re.sub(r'\s*'.join(map(re.escape,value)),'[隐藏]',t,flags=re.I)
     t=re.sub(r'(姓名|医师|医师签名|医生|联系人|住址|地址|电话|病案号|住院号|门诊号|登记号|标本号|病理号|检查号|身份证号)\s*[:.]?[^\n]{1,80}',r'\1 [隐藏]',t)
     return re.sub(r'(?<!\d)(?:\d{17}[0-9Xx]|1\d{10})(?!\d)','[隐藏]',t)
@@ -78,7 +79,14 @@ def impression_at(lines,i):
         yield title,'\n'.join(parts),f'L{i+2}' if len(parts)==1 else f'L{i+2}–L{i+1+len(parts)}'
 
 def extract(r):
-    text,method=text_of(r)
+    if 'document' in r:
+        from .documents import projection
+        text,method=projection(r['document'])
+        if r['meta'].get('mirror'):text,method=r['meta']['mirror'],'配套文本'
+        elif r['meta'].get('kind') in ('内镜关键帧','CT 切片'):text,method='','影像索引'
+    else:
+        text,method=text_of(r)
+    person=r['person'] or dict(name='',code='')
     if len(text)>300000:raise ValueError('document too long')
     m=r['meta']
     lines=[normalize(t) for t in text.splitlines()]
@@ -117,8 +125,8 @@ def extract(r):
         name=re.search(r'姓\s*名\s*[:.]\s*([\u4e00-\u9fa5]{2,4}?)(?=\s|性别|$)',t)
         if name:
             found_name=True
-            if name[1]!=r['person']['name']:flags.append('姓名与患者不符')
-        if '登记号' in t:
+            if person['name'] and name[1]!=person['name']:flags.append('姓名与患者不符')
+        if person['code'] and '登记号' in t:
             reg=re.search(r'EC[-一]SCR[-一]\d+',t.replace(' ',''))
             if reg:
                 code=reg[0].replace('一','-')
@@ -144,13 +152,13 @@ def extract(r):
     if method!='影像索引' and not found_name:flags.append('未核对姓名')
     if not m.get('day') and not any(v['key']=='原文日期' for v in fields):flags.append('缺少报告日期')
     if not fields:flags.append('未提取字段')
-    if m.get('code') and m['code']!=r['person']['code']:flags.append('编号变更')
+    if person['code'] and m.get('code') and m['code']!=person['code']:flags.append('编号变更')
     from .consistency import admission_flags
     flags.extend(admission_flags(text))
     from .model import suggestions
-    masked='\n'.join(mask(t,r['person']) for t in lines)
+    masked='\n'.join(mask(t,person) for t in lines)
     try:
-        for k,v,source in suggestions(masked):
+        for k,v,source in (suggestions(masked) if r['person'] else []):
             previous=len(fields)
             add(k,v,source)
             if len(fields)>previous:

@@ -8,7 +8,7 @@ from pypdf import PdfReader
 from starlette.concurrency import run_in_threadpool
 
 LIMIT=20*1024*1024
-FIELDS='id, filename, patient_id, size, digest, created'
+FIELDS='id, file_no, filename, patient_id, size, digest, created'
 
 class Binding(BaseModel):
     patient_id: PositiveInt
@@ -47,7 +47,11 @@ def install(app,core):
         c.execute('CREATE TABLE material_holds(material INTEGER PRIMARY KEY, reason TEXT NOT NULL)')
     def timeline(c):
         c.execute("ALTER TABLE batch_lines ADD COLUMN event_meta TEXT NOT NULL DEFAULT '{}'")
-    core.migrate('materials',[initial,batch.migrate,holds,timeline])
+    def identifiers(c):
+        from backend.identifiers import install_number
+        install_number(c,'materials','file_no','F',10)
+        install_number(c,'batches','batch_no','B',4)
+    core.migrate('materials',[initial,batch.migrate,holds,timeline,batch.provenance,batch.resumable,identifiers])
     router=APIRouter(prefix='/api/v1',tags=['资料'])
     access=Depends(core.access)
 
@@ -95,6 +99,11 @@ def install(app,core):
             else:
                 key=c.execute("""INSERT INTO materials(org,actor,patient_id,filename,size,digest,original)
                     VALUES(?,?,?,?,?,?,?)""",(s['org'],s['actor'],pid,name,len(data),digest,data)).lastrowid
+                bid=batch.begin(c,s,name)
+                line=batch.line(c,bid,name)
+                c.execute("UPDATE batches SET source='单份上传' WHERE id=?",(bid,))
+                c.execute("UPDATE batch_lines SET state='已导入',material=? WHERE id=?",(key,line))
+                c.execute("UPDATE materials SET evidence=json_object('batch',?) WHERE id=?",(bid,key))
                 core.audit(c,s,'materials.submit',key)
             return dict(describe(c,s,owned(c,s,key)),duplicate=bool(previous))
 
@@ -148,7 +157,9 @@ def install(app,core):
             row=owned(c,s,key)
             if row['patient_id'] is not None:
                 raise HTTPException(409,'资料已有归属，请刷新')
-            identity(c,s,body.patient_id,body.version)
+            person=identity(c,s,body.patient_id,body.version)
+            guard=core.providers.get('governance.binding.v1')
+            if guard:guard(c,s,key,person)
             c.execute('UPDATE materials SET patient_id=? WHERE id=?',(body.patient_id,key))
             core.audit(c,s,'materials.bind',f'{key}:{body.patient_id}')
             return describe(c,s,owned(c,s,key))

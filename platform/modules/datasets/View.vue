@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NavLink from '../../frontend/dashboard/NavLink.vue'
 import ResearchWorkspace from '../../frontend/ResearchWorkspace.vue'
 import ProjectAccess from '../../frontend/ProjectAccess.vue'
 import {ref,watch,computed} from 'vue'
@@ -94,7 +95,7 @@ function openVersion(next:number){
 <article v-if="result" class="results"><div class="row"><b class="metric">{{result.total}} / {{result.rows.length}}</b> 人可用<span class="grow"/><small>样本分配</small></div>
 <div class="splitScale" aria-hidden="true" v-if="result.rows.length"><i v-for="(x,i) in counts" :data-key="i" :style="{flex:x.n||0}"/><i class="remainder" :style="{flex:result.rows.length-result.total}"/></div><div class="sampleTabs" role="group" aria-label="按分组查看样本"><button v-for="(x,i) in counts" :key="x.key" :data-key="i" :aria-pressed="subset===x.key" @click="subset=subset===x.key?'':x.key">{{x.label}} <b>{{x.n}}</b></button><button data-key="3" :aria-pressed="subset==='out'" @click="subset=subset==='out'?'':'out'">不可用 <b>{{result.rows.length-result.total}}</b></button></div>
 
-<div class="row buttons"><select aria-label="样本分组" v-model="subset" style="width:auto"><option value="">全部样本</option><option v-for="(label,k) in labels" :value="k">{{label}}</option><option value="out">不可用 {{result.rows.length-result.total}}</option></select><span class="grow"/><button v-if="links?.has('cohorts')" @click="links?.open('cohorts',id,design.cohort)">查看来源队列 ›</button></div>
+<div class="row buttons"><select aria-label="样本分组" v-model="subset" style="width:auto"><option value="">全部样本</option><option v-for="(label,k) in labels" :value="k">{{label}}</option><option value="out">不可用 {{result.rows.length-result.total}}</option></select><span class="grow"/><NavLink v-if="links?.has('cohorts')" @click="links?.open('cohorts',id,design.cohort)">查看来源队列</NavLink></div>
 <details class="line" v-for="r in result.rows.filter(r=>!subset||(subset==='out'?!!r.reason:r.split===subset))" :key="r.case"><summary><code>{{r.case}}</code>　<span class="tag" :class="{off:r.reason}">{{r.reason||labels[r.split!]}}</span></summary>
 <p v-for="e in r.evidence"><small>{{e.code===design.label?'标签':'特征'}} · {{e.code}}　#{{e.rid}} V{{e.revision}}　可见于 {{e.seen.replace('T',' ')}}</small></p></details></article><div v-else class="workEmpty"><img src="/studio/K04.webp" alt="">等待预览样本</div>
 </div></div></ResearchWorkspace></fieldset></section>

@@ -28,7 +28,7 @@ def assets(sources,events):
                 series=item.get('series'),order=item.get('order'),thickness=d.get('SliceThickness'),
                 at=r['when'],seen=r['available'],signed=r['signed'],stage=r['stage'],acc=e['accession'],
                 meta={k:v for k,v in m.items() if k not in ('transcript','number','issuer','type','digest')},
-                asserted=bool(m.get('sample') and m.get('label') and any(line.strip()==m['sample']+' '+m['label'] for line in text.splitlines())),
+                asserted=r.get('course_assertion',False) or bool(m.get('sample') and m.get('label') and any(line.strip()==m['sample']+' '+m['label'] for line in text.splitlines())),
                 fields=r['fields'],snippets=snippets,clearance='未核验 · 禁止外发'))
     return result
 
@@ -55,7 +55,7 @@ def assemble(c,s,people,version,cutoff=''):
             a.update(pid=pid,master=groups[pid],code=p['code'],name=p['name'],paths=[],options=[],labels=[],sites=[])
             rows.append(a)
     for x in c.execute("SELECT object,issue FROM intake WHERE org=? AND actor=? AND issue!='' AND issue!='撤回' AND version=(SELECT max(b.version) FROM intake b WHERE (b.org,b.actor,b.object)=(intake.org,intake.actor,intake.object))",scope):
-        pending.append(dict(x))
+        pending.append(dict(x, identity=x['issue'] in ('旧号有效期待核对','来源归属冲突','DICOM 患者冲突')))
     events=defaultdict(list);samples=defaultdict(list);pathology=set()
     for a in rows:
         m=a['meta']
@@ -119,6 +119,9 @@ def assemble(c,s,people,version,cutoff=''):
     revision=fingerprint(inventory)
     history=[dict(dict(x),valid=x['revision']==revision) for x in c.execute(
         'SELECT id,created,revision FROM manifests WHERE org=? AND actor=? ORDER BY id DESC',scope)]
+    for a in rows:
+        a['linkProblem'] = a.get('gap') or ('混合取材' if len(a['meta'].get('targets') or [])>1 else
+                            '病灶连续性未确认' if a['meta'].get('prior') else '')
     return dict(rows=rows,groups=groups,aliases=aliases,pending=pending,logs=logs,revision=revision,history=history,rule=RULE),inventory
 
 def attach(app,core,snapshot):

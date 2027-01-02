@@ -9,3 +9,8 @@
 data/relations/**/input/** -text whitespace=cr-at-eol
 data/relations/**/*.dcm binary
 data/relations/**/*.pdf binary
+
+data/identity/**/input/** -text whitespace=cr-at-eol
+data/identity/**/*.dcm binary
+data/identity/**/*.pdf binary
+data/identity/**/*.xlsx binary

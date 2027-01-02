@@ -1,4 +1,5 @@
 ﻿<script setup lang="ts">
+import NavLink from '../../frontend/dashboard/NavLink.vue'
 import {computed,inject,onMounted,onBeforeUnmount,ref,shallowRef} from 'vue'
 import {api,type Session} from '../../frontend/api'
 import {StatusTiles,BoardTools,DashboardPanel as Panel,PeriodSwitch,MetricCard,TrendChart,RankChart,DonutChart,CoverageMatrix,SiteMap,AgePyramid,RatioList,PathSankey,DetailDrawer,ActivityList} from '../../frontend/dashboard'
@@ -107,7 +108,7 @@ onBeforeUnmount(()=>{request++;drill++})
    <RankChart label="待核对字段数量" :data="research.quality" :height="206" @select="e=>inspect('quality',e.name)"/>
   </Panel>
   <Panel class="span5" title="我的科研资产">
-   <div class="assets"><button v-for="(r,i) in research.projects" :key="r.name" class="assetLine" @click="inspect('projects',r.name)"><img :src="'/studio/'+['G07','G09','K04'][i]+'.webp'" alt="">{{r.name}}<b>{{r.value}}</b> ›</button></div>
+   <div class="assets"><button v-for="(r,i) in research.projects" :key="r.name" class="assetLine" @click="inspect('projects',r.name)"><img :src="'/studio/'+['G07','G09','K04'][i]+'.webp'" alt="">{{r.name}}<b>{{r.value}}</b></button></div>
   </Panel>
  </div>
  <DetailDrawer :open="!!selected" :title="selected" @close="close">
@@ -116,7 +117,7 @@ onBeforeUnmount(()=>{request++;drill++})
   <template v-else>
    <div class="detailHead"><span>当前匹配 {{detail.total}} 条</span><div v-if="detail.total>20||offset>1" class="pageBar">
    <button :disabled="offset===1" @click="inspect(group,selected,offset-1)">上一页</button>{{offset}}<button :disabled="offset*20>=detail.total" @click="inspect(group,selected,offset+1)">下一页</button></div></div>
-   <div class="detailLine" v-for="(row,i) in detail.rows" :key="i"><div><strong>{{row.code}}</strong><small>{{row.text}}</small></div><button v-if="row.id" @click="openPatient(row.id)">查看患者 ›</button></div>
+   <div class="detailLine" v-for="(row,i) in detail.rows" :key="i"><div><strong>{{row.code}}</strong><small>{{row.text}}</small></div><NavLink v-if="row.id" @click="openPatient(row.id)">查看患者</NavLink></div>
    <p v-if="!detail.rows.length">暂无记录</p>
   </template>
  </DetailDrawer>

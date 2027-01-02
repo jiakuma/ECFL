@@ -1,3 +1,5 @@
+import {screenshotDir} from './screenshots.mjs'
+const dir=screenshotDir('archive')
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({channel:'msedge'})
@@ -28,7 +30,7 @@ try{
   await p.setViewportSize({width,height:width===1190?760:width===1440?900:1080})
   await p.waitForTimeout(170)
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('.locker').getBoundingClientRect().bottom<=innerHeight&&document.querySelector('.lock-scroll').scrollWidth<=document.querySelector('.lock-scroll').clientWidth))
-  await p.screenshot({path:'.runtime/patient-cabinet-'+width+'.png'})
+  await p.screenshot({path:dir+'/patient-cabinet-'+width+'.png'})
  }
  await open(/早筛 · 检验/)
  const stamps=await p.locator('.file-list small').allTextContents()

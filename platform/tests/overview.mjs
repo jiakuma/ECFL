@@ -1,9 +1,8 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
-import {mkdirSync} from 'node:fs'
+import {screenshotDir} from './screenshots.mjs'
 const url=process.env.BOARD_URL||'http://127.0.0.1:8773'
-const out='docs/ui/overview'
-mkdirSync(out,{recursive:true})
+const out=screenshotDir('overview')
 const browser=await chromium.launch({channel:'msedge'})
 const p=await browser.newPage({viewport:{width:1440,height:960},reducedMotion:'reduce'})
 const errors=[]

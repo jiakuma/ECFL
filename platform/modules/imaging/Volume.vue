@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NavLink from '../../frontend/dashboard/NavLink.vue'
 import {ref,computed,watch,onMounted,onBeforeUnmount,nextTick,defineAsyncComponent} from 'vue'
 const Cornerstone=defineAsyncComponent(()=>import('./Cornerstone.vue'))
 import {renderer} from './raycast'
@@ -208,7 +209,7 @@ onBeforeUnmount(()=>{destroy();observer.disconnect();window.removeEventListener(
 </script>
 <template>
 <div class="lab" ref="box">
-<div class="top"><button @click="emit('exit')">‹ 返回</button><b>{{title||'公开 CT'}}</b>
+<div class="top"><NavLink @click="emit('exit')">返回</NavLink><b>{{title||'公开 CT'}}</b>
 <button v-if="!source" @click="emit('slides')">数字病理</button>
 <select v-if="!source" v-model="sample" @change="load" aria-label="公开序列"><option v-for="s in choices" :value="s.key">{{s.label}}　{{s.key}} · {{s.count}} 层</option></select>
 <div class="seg"><button v-for="(v,i) in modes" :class="{on:mode===i}" @click="change(i)">{{v}}</button></div>

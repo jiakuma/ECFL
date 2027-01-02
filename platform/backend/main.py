@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from .platform import Platform, USERS
+from assemble import DIST
 from contextlib import asynccontextmanager
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,12 +15,16 @@ def create():
     async def lifespan(app):
         for start in core.startup:
             start()
-        yield
+        try:
+            yield
+        finally:
+            for close in reversed(core.shutdown):
+                close()
     app = FastAPI(title='ECFL V2 · 本地演示',lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1','localhost','testserver'])
     core = Platform(os.getenv('ECFL_DB', ROOT/'.runtime/ecfl.sqlite'))
     app.state.core=core
-    dist=ROOT/'dist'
+    dist=DIST
     installed = json.loads((dist/'modules.json').read_text('utf8'))
     for name in installed:
         if not name.isidentifier():

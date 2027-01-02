@@ -28,15 +28,14 @@
 #app .modnav button{font-size:15px;gap:15px;padding:12px 14px}
 #app .modnav button[aria-current]{background:#22655f;box-shadow:inset 3px 0 #90e7cd}
 #app .modnav .fold{font-size:13px;margin-top:0}
-.navArt{flex:none;width:100%;color:#81cebf;opacity:.18;margin-top:auto;pointer-events:none}
-.topbar{gap:17px}.identity{display:flex;align-items:center;gap:9px;font-weight:500}.identity i{width:31px;height:31px;font-size:13px}
+.identity{display:flex;align-items:center;gap:9px;font-weight:500}.identity i{width:31px;height:31px;font-size:13px}
 #app .findMod{background:#f6f8f9;border:1px solid var(--line);gap:9px;padding:5px 7px 5px 11px}
 #app .findMod:hover{border-color:#8ebbb6}
 .findMod kbd{border:1px solid #dae3e5;background:white}
 #app .org select{background-color:transparent}
 @media(min-width:1201px){.desk{--rail:192px;--bar:64px}#main{padding:28px 32px 50px}}
-@media(min-width:1021px){#app .compact .modnav button{padding:12px 13px}.compact .navArt{visibility:hidden}}
-@media(max-height:760px){.navArt{height:20px;visibility:hidden}.navGroup{padding-top:12px}#app .modnav button{padding-block:9px}}
+@media(min-width:1021px){#app .compact .modnav button{padding:12px 13px}}
+@media(max-height:760px){.navGroup{padding-top:12px}#app .modnav button{padding-block:9px}}
 
 /* Registration and documents */
 .personCell,.pubCount,#app .line .file,.course .rail b,.course .tools button,.ai :is(h2,h3){display:flex;align-items:center;gap:9px}
@@ -135,7 +134,7 @@
  .accessNote{margin:10px 0 22px}
 }
 @media(max-width:760px){
- .topbar{gap:7px}.identity i{display:none}
+ .identity i{display:none}
  #app .loginRow{padding:13px 4px}.loginRow .seal{flex:none}
  #app .isolated{padding:13px 9px}
  #app .patientTabs button{padding-inline:7px}

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NavLink from '../../frontend/dashboard/NavLink.vue'
 import ResearchWorkspace from '../../frontend/ResearchWorkspace.vue'
 import ProjectAccess from '../../frontend/ProjectAccess.vue'
 import {ref,watch,computed} from 'vue'
@@ -88,7 +89,7 @@ function openVersion(next:number){
 <article v-if="result" class="results"><div class="row"><strong class="metric">{{result.included}} / {{result.rows.length}}</strong> 人入组<span class="grow"/><small>{{result.preview?'实时预览':'已冻结'}}　字典 V{{result.dictionary}}</small></div>
 <div class="splitScale" aria-hidden="true" v-if="result.rows.length"><i :style="{flex:result.included}"/><i class="remainder" :style="{flex:result.rows.length-result.included}"/></div><div class="sampleTabs" role="group" aria-label="按入组情况筛选"><button :aria-pressed="scope==='in'" @click="scope=scope==='in'?'':'in'">入组 <b>{{result.included}}</b></button><button data-key="3" :aria-pressed="scope==='out'" @click="scope=scope==='out'?'':'out'">未入组 <b>{{result.rows.length-result.included}}</b></button></div>
 <p>{{summary(result.rule)}}</p>
-<div class="row buttons"><select aria-label="入组状态" style="width:auto" v-model="scope"><option value="">全部样本</option><option value="in">入组 {{result.included}}</option><option value="out">未入组 {{result.rows.length-result.included}}</option></select><span class="grow"/><button v-if="key&&links?.has('datasets')" @click="links?.open('datasets',id,key)">用此队列构建数据集 ›</button></div>
+<div class="row buttons"><select aria-label="入组状态" style="width:auto" v-model="scope"><option value="">全部样本</option><option value="in">入组 {{result.included}}</option><option value="out">未入组 {{result.rows.length-result.included}}</option></select><span class="grow"/><NavLink v-if="key&&links?.has('datasets')" @click="links?.open('datasets',id,key)">用此队列构建数据集</NavLink></div>
 <details class="line" v-for="r in result.rows.filter(r=>!scope||!!r.included===(scope==='in'))" :key="r.case"><summary><span class="tag" :class="{off:!r.included}">{{r.reason}}</span>　<code>{{r.case}}</code>　<small>{{r.date?.replace('T',' ')}}</small></summary>
 <p>{{r.tests?.join('　')||r.reason}}</p><p v-for="e in r.evidence"><small>{{e.kind}} #{{e.rid}} · V{{e.revision}}　首次可见 {{e.seen.replace('T',' ')}}</small></p></details>
 </article><div v-else class="workEmpty"><img src="/studio/G09.webp" alt="">等待预览入组</div></div>

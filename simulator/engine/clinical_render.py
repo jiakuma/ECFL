@@ -22,8 +22,10 @@ def extension(p,e,i):
     return '.pdf'
 
 def plain(p,e):
+    attrs=lines(p,e)[:4]
+    if 'birth_label' in p:attrs[2]=('出生日期',p['birth_label'])
     out=[p['hospital']+'  '+e['title']+'  '+NOTICE,
-         '  '.join(k+'：'+str(v) for k,v in lines(p,e)[:4]),'就诊编号：'+e['visit']+'  文书编号：'+e['id'],
+         '  '.join(k+'：'+str(v) for k,v in attrs),'就诊编号：'+e['visit']+'  文书编号：'+e['id'],
          '科室：'+e['requester']+'  床号：'+e['bed']+'  流水号：'+e['accession']]
     if 'panel' in e:
         out+=['标本类型：'+e['material']+'  检验方法：'+e['method'],
@@ -97,6 +99,7 @@ def pdf(p,e):
         for x,(k,v) in zip([38,139,219,307,460],lines(p,e)[:3]+[('科室',e['requester']),('床号',e['bed'])]):
             label(x,111,k+'：'+v,10.5)
         label(38,130,'院内编号：'+p['code'])
+        if 'birth_label' in p:label(440,130,'出生日期：'+p['birth_label'],9,maxw=118)
         label(260,130,'就诊编号：'+e['visit'])
         rule(141)
         if lab:

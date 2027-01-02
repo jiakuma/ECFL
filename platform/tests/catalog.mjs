@@ -1,3 +1,5 @@
+import {screenshotDir} from './screenshots.mjs'
+const dir=screenshotDir('catalog')
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 const b=await chromium.launch({channel:'msedge'})
@@ -22,7 +24,7 @@ try{
   await cards.filter({hasText:'F05'}).click()
   await p.locator('.proof .db-trail').waitFor()
   assert.match(await p.locator('.proof').innerText(),/S02/)
-  await p.screenshot({path:'.runtime/proof'+width+'.png'})
+  await p.screenshot({path:dir+'/proof'+width+'.png'})
   await click('查看图像')
   await p.locator('.timeViewer .frameView img').waitFor()
   assert.match(await p.locator('.timeViewer').innerText(),/5 \/ 6/)
@@ -34,13 +36,13 @@ try{
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await p.getByLabel('关联依据',{exact:true}).selectOption('全部图片')
   await p.waitForTimeout(450)
-  await p.screenshot({path:'.runtime/catalog'+width+'.png'})
+  await p.screenshot({path:dir+'/catalog'+width+'.png'})
  }
- await click('质量核对');await click('院内身份')
+ await click('数据治理');await click('身份关联');await click('身份异常')
  await p.locator('.two').waitFor()
- await click('隔离记录')
+ await click('质量治理');await click('隔离数据')
  await p.getByText(/DICOM 患者冲突/).waitFor()
- await click('字典与版本');await p.getByText('资源快照').last().waitFor()
+ await click('标准化治理');await click('资源快照')
  assert.deepEqual(errors,[])
  console.log('PASS desktop catalog, frame attribution, pathology, quality, versions')
 }catch(e){console.log(errors,(await p.locator('body').innerText()).slice(-600));throw e}

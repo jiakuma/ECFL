@@ -1,6 +1,6 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
-import {mkdirSync} from 'node:fs'
+import {screenshotDir} from './screenshots.mjs'
 const b=await chromium.launch({channel:'msedge'})
 const p=await b.newPage({reducedMotion:'reduce'})
 const errors=[]
@@ -9,8 +9,7 @@ p.setDefaultTimeout(6000)
 const click=name=>p.getByRole('button',{name,exact:true}).first().click()
 const viewer=p.locator('.timeViewer')
 const matrix=p.locator('.modalityMatrix')
-const dir='docs/ui/registry'
-mkdirSync(dir,{recursive:true})
+const dir=screenshotDir('registry')
 const snap=async n=>{await p.waitForTimeout(250);await p.screenshot({path:dir+'/'+n+'.png'})}
 try{
  await p.goto(process.env.BOARD_URL||'http://127.0.0.1:8773')
@@ -45,14 +44,13 @@ try{
  }
  await click('字段分布')
  await p.locator('.registry .overview td').first().waitFor()
- await click('质量核对');await click('字段与事件')
- await p.locator('.registrySwitch button').last().click()
+ await click('数据治理');await click('资料关联')
  await p.locator('.links').waitFor()
- await click('字典与版本');await click('字段字典')
+ await click('标准化治理');await click('字段字典')
  await p.getByRole('button',{name:'调整字段'}).first().click()
  await click('关闭')
  await click('版本记录')
- await click('查看字典')
+ await click('查看字典');await click('专病库')
  await click('关联分析');await click('患者总览')
  await matrix.locator('.who').first().click()
  await p.getByLabel('机构',{exact:true}).evaluate(el=>{el.value='H02';el.dispatchEvent(new Event('change',{bubbles:true}))})
